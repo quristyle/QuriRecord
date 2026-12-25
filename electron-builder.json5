@@ -174,7 +174,9 @@
     ],
     "icon": "icons/icons/png",
     // AppImage expands ${arch} to x86_64, while published updates use x64.
-    "artifactName": "${productName}-linux-x64.${ext}",
+    // The version stays in the file name so the release page and jsini.co.kr's
+    // download list can tell two builds apart without opening them.
+    "artifactName": "${productName}-${version}-linux-x64.${ext}",
     "category": "AudioVideo"
   },
   "win": {
@@ -190,7 +192,7 @@
     ],
     "icon": "icons/icons/win/icon.ico",
     "executableName": "QuriRecord",
-    "artifactName": "${productName}-windows-${arch}.${ext}"
+    "artifactName": "${productName}-${version}-windows-${arch}.${ext}"
   },
   "nsis": {
     "include": "build/installer.nsh",

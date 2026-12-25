@@ -34,6 +34,28 @@ npm run build:win
 
 번들된 FFmpeg는 고정된 소스에서 직접 빌드한 것이어야 하며, 패키징이 이를 검증합니다. 소스 빌드는 `npm run build:ffmpeg-source`로 만듭니다 (Windows는 MSYS2 UCRT64 툴체인 필요).
 
+## 배포
+
+```sh
+npm run release -- patch        # 또는 minor · major · --version 2.1.0
+```
+
+버전을 올려 커밋하고 `v<버전>` 태그를 푸시합니다. 나머지는 GitHub Actions(`.github/workflows/release.yml`)가 합니다 — Windows·Linux 설치 파일을 빌드해 GitHub Release에 붙이고, [jsini.co.kr 자료실](https://jsini.co.kr/ko/downloads)에 갱신을 요청합니다. macOS는 서명 인증서가 없어 빌드하지 않습니다.
+
+올라가는 파일 (`<ver>`는 `package.json`의 `version`):
+
+```
+QuriRecord-<ver>-windows-x64.exe                 설치 프로그램
+QuriRecord-<ver>-windows-x64.zip                 포터블
+QuriRecord-<ver>-linux-x64.AppImage
+QuriRecord-<ver>-ffmpeg-sources-windows-x64.zip  GPL 대응 소스
+QuriRecord-<ver>-ffmpeg-sources-linux-x64.zip
+```
+
+자료실 화면이 이 이름 그대로 찾으므로 바꾸려면 사이트 쪽과 함께 바꿔야 합니다.
+
+최초 1회 설정: 저장소 Secrets에 `SITE_DISPATCH_TOKEN`(quristyle/Funeralv2 쓰기 권한 PAT)을 넣습니다. 없어도 릴리스는 나가며, 자료실만 다음 배포 때 따라 올라갑니다.
+
 ## 라이선스
 
 [AGPL-3.0](./LICENSE.md). [Recordly](https://github.com/webadderallorg/Recordly)의 포크이며, 그 원본은 [OpenScreen](https://github.com/siddharthvaddem/openscreen)입니다. 서드파티 고지는 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)를 참고하세요.

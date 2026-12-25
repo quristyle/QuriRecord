@@ -48,6 +48,7 @@
 		"smoke:packaged-onboarding": "node scripts/smoke-packaged-onboarding.mjs",
 		"verify:macos-distribution": "node scripts/verify-macos-distribution.mjs",
 		"checksums:release": "node scripts/write-release-checksums.mjs",
+		"release": "node scripts/release.mjs",
 		"release:create": "node scripts/create-release.mjs",
 		"test": "vitest --run",
 		"test:watch": "vitest",
