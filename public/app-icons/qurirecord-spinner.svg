@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <mask id="gap">
+    <rect x="0" y="0" width="256" height="256" fill="#000"/>
+    <rect x="27.0" y="27.0" width="202.0" height="202.0" rx="13.0" ry="13.0" fill="none" stroke="#fff" stroke-width="10"/>
+    <circle cx="227" cy="227" r="30" fill="#000"/>
+  </mask>
+  <rect x="0" y="0" width="256" height="256" fill="#000000" mask="url(#gap)"/>
+  <circle cx="227" cy="227" r="16" fill="#000000"/>
+</svg>

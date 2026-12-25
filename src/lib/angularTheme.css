@@ -1,0 +1,35 @@
+/* QuriRecord's angular design language.
+
+   Every corner the app chrome draws is square: panels, cards, buttons, fields,
+   menus, chips, toasts and timeline items. Geometry the user controls on their
+   own video — the webcam mask, background corners, caption bubbles — is written
+   as an inline style and is deliberately left alone, so exports keep the shape
+   the editor asks for. */
+
+/* The scale Tailwind's rounded-* utilities and HeroUI's components read. */
+@theme {
+	--radius: 0px;
+	--radius-xs: 0px;
+	--radius-sm: 0px;
+	--radius-md: 0px;
+	--radius-lg: 0px;
+	--radius-xl: 0px;
+	--radius-2xl: 0px;
+	--radius-3xl: 0px;
+	--radius-4xl: 0px;
+}
+
+/* HeroUI derives the rest of its scale from --radius at runtime. */
+:root {
+	--radius: 0px;
+}
+
+/* rounded-full and the arbitrary rounded-[3px] values resolve to literals inside
+   Tailwind's utilities layer. An unlayered rule outranks every layer, so this one
+   declaration squares them without !important and without a per-class allowlist.
+   Inline styles still win, which is what keeps the video's own geometry intact. */
+*,
+*::before,
+*::after {
+	border-radius: 0;
+}

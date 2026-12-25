@@ -1,0 +1,23 @@
+/* The area selection's resize points are a deliberate exception to the app's
+   square-corner language: a small round dot reads as something to grab, where a
+   square reads as part of the selection frame.
+
+   src/lib/angularTheme.css zeroes every corner with an unlayered
+   `*, *::before, *::after { border-radius: 0 }` rule, so the two-class
+   descendant selector below is what gives this the specificity to win.
+   `corner-shape: round` is not redundant either: src/index.css sets
+   `corner-shape: squircle` on `*` so the shapes the editor draws over the video
+   match the exporter, and under a squircle a 50% radius paints a rounded square
+   rather than a circle. Keep both declarations. */
+.selection .handle {
+	border-radius: 50%;
+	corner-shape: round;
+}
+
+/* The dot is 10px, below a comfortable pointer target. Widen only the hit area
+   so the point stays small while the corner stays easy to catch. */
+.selection .handle::after {
+	content: "";
+	position: absolute;
+	inset: -5px;
+}

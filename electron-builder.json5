@@ -1,0 +1,203 @@
+// @see - https://www.electron.build/configuration/configuration
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "dev.qurirecord.app",
+  "asar": true,
+  "electronFuses": {
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "enableEmbeddedAsarIntegrityValidation": true,
+    "onlyLoadAppFromAsar": true
+  },
+  "asarUnpack": [
+    "node_modules/ffmpeg-static/**",
+    "node_modules/ffprobe-static/**",
+    "node_modules/uiohook-napi/**",
+    "node_modules/sherpa-onnx-*/**",
+    "electron/native/bin/**"
+  ],
+  // Chromium ships ~50 locale packs by default. Keep only the languages the app
+  // actually translates (src/i18n/locales), using Chromium's identifiers: the app's
+  // "en" is covered by en-US/en-GB, and Chromium has no bare "en" pack.
+  "electronLanguages": [
+    "de",
+    "en-GB",
+    "en-US",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pt-BR",
+    "ru",
+    "tr",
+    "vi",
+    "zh-CN",
+    "zh-TW"
+  ],
+  "productName": "QuriRecord",
+  "protocols": [
+    {
+      "name": "QuriRecord authentication",
+      "schemes": ["qurirecord"]
+    }
+  ],
+  "npmRebuild": true,
+  "buildDependenciesFromSource": true,
+  "compression": "normal",
+  "toolsets": {
+    "appimage": "1.0.3"
+  },
+  "beforePack": "./scripts/prepare-distribution-notices.mjs",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist",
+    "!dist/wallpapers/**",
+    "dist-electron",
+    "electron/native/bin",
+    // Speech model weights belong in userData after an explicit model download.
+    "!**/ggml-*.bin",
+    "!**/*.onnx",
+    "!**/qurirecord-model.json",
+    "!node_modules/ffmpeg-static/ffmpeg.sources/**",
+    "!node_modules/ffmpeg-static/ffmpeg.exe.sources/**",
+    "!windows-ffmpeg/**",
+    "!node_modules/ffmpeg-static/ffmpeg.ffprobe",
+    "!electron/native/bin/**/whisper-bench*",
+    "!electron/native/bin/**/whisper-quantize*",
+    "!electron/native/bin/**/whisper-server*",
+    "!electron/native/bin/**/whisper-vad-speech-segments*",
+    // whisper.cpp example programs. Only whisper-cli is invoked (electron/ipc/captions
+    // /generate.ts via electron/ipc/paths/binaries.ts); it links just whisper/ggml.
+    // stream, command, lsp and talk-llama are the only importers of SDL2.
+    "!electron/native/bin/**/whisper-stream*",
+    "!electron/native/bin/**/whisper-command*",
+    "!electron/native/bin/**/whisper-lsp*",
+    "!electron/native/bin/**/whisper-talk-llama*",
+    "!electron/native/bin/**/SDL2.dll",
+    "!electron/native/bin/**/libSDL2*",
+    // ffmpeg-static's npm install/demo scripts never run from the packaged app.
+    "!node_modules/ffmpeg-static/install.js",
+    "!node_modules/ffmpeg-static/example.js",
+    // FFprobe ships from node_modules/ffmpeg-static, beside FFmpeg and the shared
+    // libav DLLs both executables import; ffprobe-static only supplies the module
+    // entry point used as a development fallback.
+    "!node_modules/ffprobe-static/bin/**",
+    "!electron/native/**/build/**",
+    "!*.png",
+    "!preview*.png",
+    "!*.md",
+    "!README.md",
+    "!CONTRIBUTING.md",
+    "!LICENSE"
+  ],
+  "extraResources": [
+    {
+      "from": ".tmp/distribution-notices/${os}-${arch}",
+      "to": "licenses",
+      "filter": ["**/*"]
+    },
+    {
+      "from": "public/wallpapers",
+      "to": "assets/wallpapers"
+    }
+  ],
+  "publish": null,
+
+  "mac": {
+    "extraResources": [
+      { "from": "node_modules/ffmpeg-static/ffmpeg.ffprobe", "to": "ffprobe" }
+    ],
+    "hardenedRuntime": true,
+    "entitlements": "build/entitlements.mac.plist",
+    "entitlementsInherit": "build/entitlements.mac.inherit.plist",
+    "target": [
+      {
+        "target": "dmg",
+        "arch": ["x64", "arm64"]
+      },
+      {
+        "target": "zip",
+        "arch": ["x64", "arm64"]
+      }
+    ],
+    "icon": "icons/icons/mac/QuriRecord.icon",
+    "artifactName": "${productName}-${arch}.${ext}",
+    "extendInfo": {
+      "NSAudioCaptureUsageDescription": "QuriRecord needs audio capture permission to record system audio.",
+      "NSCameraUsageDescription": "QuriRecord needs camera access to record webcam video.",
+      "NSMicrophoneUsageDescription": "QuriRecord needs microphone access to record voice audio.",
+      "NSCameraUseContinuityCameraDeviceType": true,
+      "CFBundleDocumentTypes": [
+        {
+          "CFBundleTypeName": "QuriRecord Project",
+          "CFBundleTypeRole": "Editor",
+          "CFBundleTypeExtensions": ["qurirecord"],
+          "CFBundleTypeIconFile": "icon.icns",
+          "LSHandlerRank": "Owner",
+          "LSItemContentTypes": ["dev.qurirecord.app.project"]
+        }
+      ],
+      "UTExportedTypeDeclarations": [
+        {
+          "UTTypeIdentifier": "dev.qurirecord.app.project",
+          "UTTypeDescription": "QuriRecord Project",
+          "UTTypeConformsTo": ["public.json"],
+          "UTTypeTagSpecification": {
+            "public.filename-extension": ["qurirecord"],
+            "public.mime-type": "application/x-qurirecord-project"
+          }
+        }
+      ]
+    }
+  },
+  "dmg": {
+    "icon": "icons/icons/mac/icon.icns",
+    // dmg-builder pairs dmg-background@2x.png into a Retina TIFF automatically.
+    "background": "build/dmg-background.png",
+    "iconSize": 100,
+    "iconTextSize": 13,
+    "contents": [
+      { "x": 180, "y": 200, "type": "file" },
+      { "x": 480, "y": 200, "type": "link", "path": "/Applications" }
+    ]
+  },
+  "linux": {
+    "target": [
+      {
+        "target": "AppImage",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "icons/icons/png",
+    // AppImage expands ${arch} to x86_64, while published updates use x64.
+    "artifactName": "${productName}-linux-x64.${ext}",
+    "category": "AudioVideo"
+  },
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      },
+      {
+        "target": "zip",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "icons/icons/win/icon.ico",
+    "executableName": "QuriRecord",
+    "artifactName": "${productName}-windows-${arch}.${ext}"
+  },
+  "nsis": {
+    "include": "build/installer.nsh",
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "QuriRecord"
+  }
+}

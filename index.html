@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en" data-qurirecord-dev="%DEV%">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/app-icons/qurirecord-32.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuriRecord</title>
+    <script>
+      // Paint the destination shell before the renderer bundle is downloaded or evaluated.
+      // Keep recording overlays transparent during their own startup.
+      document.documentElement.dataset.windowType =
+        new URLSearchParams(location.search).get("windowType") || "";
+      const windowType = document.documentElement.dataset.windowType;
+      try {
+        window.electronAPI?.getWindowChrome?.().then((chrome) => {
+          document.documentElement.dataset.nativeTrafficLights = String(chrome.trafficLightsVisible);
+        }).catch(() => { /* Startup can continue without native window chrome details. */ });
+      } catch { /* Renderer-only previews have no native window controls. */ }
+      if (windowType === "editor") {
+        document.documentElement.dataset.hasMcp = String(!!window.electronAPI?.agentSettings);
+        let startupView = new URLSearchParams(location.search).get("startupView");
+        try {
+          const nativeView = window.electronAPI?.getEditorStartupView?.();
+          if (nativeView) startupView = nativeView;
+          // The local HUD marker only picks the wireframe, never a document route:
+          // an existing recording or project still needs its editor restored.
+          document.documentElement.dataset.emptyEditorSession = String(nativeView === "home");
+        } catch { /* Fall back to the explicit destination if the bridge is unavailable. */ }
+        try { if (localStorage.getItem("qurirecord.open-dashboard")) startupView = "home"; }
+        catch { /* Home metadata can still be resolved through the desktop bridge. */ }
+        document.documentElement.dataset.startupView = startupView === "home" ? "home" : "editor";
+      }
+      if (windowType === "editor" || windowType === "onboarding") {
+        let preference = "system";
+        try {
+          preference = window.electronAPI?.getAppSetting("qurirecord.theme") ||
+            localStorage.getItem("qurirecord.theme") || "system";
+        } catch { /* Use the system theme when persisted settings are unavailable. */ }
+        document.documentElement.dataset.theme =
+          preference === "dark" ||
+          (preference !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
+            ? "dark" : "light";
+      }
+    </script>
+    <style>
+      .boot-shell { display: none; }
+      html[data-window-type="editor"] { background: #f6f6f7; }
+      html[data-window-type="editor"][data-theme="dark"] { background: #171719; }
+      html[data-window-type="onboarding"] { background: #f6f6f7; }
+      html[data-window-type="onboarding"][data-theme="dark"] { background: #171719; }
+      .boot-shell, .boot-shell * { box-sizing: border-box; }
+      html[data-window-type="editor"] .boot-shell {
+        --boot-block: #e5e5e9; --boot-surface: #fff; --boot-separator: #e5e5e9;
+        position: fixed; inset: 0; flex-direction: column;
+        background: #f6f6f7; overflow: hidden;
+      }
+      html[data-theme="dark"] .boot-shell { --boot-block: #303034; --boot-surface: #202023; --boot-separator: #303034; background: #171719; }
+      html[data-window-type="editor"] .boot-editor { display: flex; }
+      html[data-window-type="editor"][data-startup-view="home"] .boot-editor { display: none; }
+      html[data-window-type="editor"][data-startup-view="home"] .boot-home { display: flex; }
+      .boot-shell i { display: block; flex-shrink: 0; background: var(--boot-block); border-radius: 0; }
+      .boot-header { height: 56px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--boot-separator); }
+      .boot-header-start, .boot-header-end { display: flex; align-items: center; gap: 12px; }
+      .boot-header-start { min-width: 0; overflow: hidden; }
+      html[data-native-traffic-lights="true"] :is(.boot-header-start, .loading-frame-start) { padding-left: 76px; }
+      .loading-home-button { width: 80px; height: 36px; }
+      .loading-title { width: 112px; height: 16px; }
+      .boot-shell .loading-title { flex-shrink: 1; }
+      .loading-mcp { width: 160px; height: 36px; }
+      html:not([data-has-mcp="true"]) .boot-shell .loading-mcp { display: none; }
+      .loading-history { width: 76px; height: 36px; }
+      .loading-settings { width: 36px; height: 36px; }
+      .loading-publish { width: 104px; height: 36px; }
+      @media (max-width: 892px) {
+        .loading-home-button { width: 36px; }
+        .loading-workspace .loading-mcp { width: 100px; }
+        .loading-workspace .loading-header-end { gap: 4px; }
+      }
+      .boot-body { display: flex; flex: 1; min-height: 0; padding-top: 12px; }
+      .boot-rail { width: 64px; flex-shrink: 0; display: flex; align-items: center; flex-direction: column; gap: 8px; padding: 10px 0; }
+      .boot-rail i { width: 40px; height: 40px; }
+      @media (min-width: 768px) { .boot-rail i { width: 36px; height: 36px; } }
+      .boot-rail i:nth-last-child(2) { margin-top: auto; margin-bottom: 9px; }
+      .boot-settings { width: 320px; flex-shrink: 0; margin-right: 12px; display: flex; flex-direction: column; border-radius: 0; background: var(--boot-surface); box-shadow: 0 1px 3px #0001; overflow: hidden; }
+      .boot-settings-header { height: 56px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+      .boot-settings-header i:first-child { width: 64px; height: 16px; }
+      .boot-settings-header i:last-child { width: 80px; height: 20px; border-radius: 0; }
+      .boot-settings-body { padding: 4px 20px 24px; }
+      .boot-background-tabs { display: grid; grid-template-columns: 36px repeat(4, 1fr); gap: 8px; }
+      .boot-background-tabs i { height: 32px; }
+      .boot-swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0 24px; padding: 4px 0; }
+      .boot-swatches i { aspect-ratio: 4/3; border-radius: 0; }
+      .boot-setting-slider { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+      .boot-setting-slider i:first-child { height: 12px; width: 80px; }
+      .boot-setting-slider i:last-child { height: 6px; margin-block: 7px; border-radius: 0; }
+      .boot-preview { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+      .boot-preview-tools { height: 40px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-shrink: 0; }
+      .boot-preview-tools i { width: 64px; height: 28px; }
+      .boot-canvas { display: flex; flex: 1; min-height: 0; padding: 12px 16px; }
+      .boot-canvas i { width: 100%; flex: 1; border-radius: 0; }
+      /* Mirrors the live timeline panel: the floor is TIMELINE_PANEL_FLOOR_PX and
+         the offset is its bottom padding. EditorLoadingSkeleton.tsx carries the same
+         pair, and startup-loading.spec.ts compares all three within 2px. */
+      .boot-timeline { height: clamp(126px, calc(16% - 4.96px), 240px); flex-shrink: 0; padding: 8px 16px 4px; }
+      .loading-track { position: relative; height: 100%; margin-inline: 12px; }
+      .loading-track-ruler { height: 8px; }
+      /* The live block is 85% of the 44px clip lane, centred below the 20px axis. */
+      .loading-track-clip { margin-top: 7px; height: 37px; }
+      .loading-track .loading-track-head { position: absolute; top: -3px; left: -8px; width: 16px; height: 16px; }
+      .loading-track .loading-track-line { position: absolute; inset: 10px auto 0 0; width: 2px; }
+      .boot-home-body { display: flex; flex: 1; min-height: 0; }
+      .boot-home-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+      .boot-home-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 16px; }
+      .boot-home-heading { display: flex; align-items: center; height: 32px; }
+      .boot-home-heading i { width: 128px; height: 20px; border-radius: 0; }
+      .boot-home-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
+      .boot-home-import, .home-import { min-width: 84px; }
+      .boot-home-import { height: 32px; }
+      .boot-home-search { width: 176px; height: 32px; max-width: 100%; }
+      .boot-home-strip { display: flex; align-items: center; gap: 4px; padding: 0 16px 8px; }
+      .boot-home-strip i:first-child { width: 80px; height: 32px; }
+      .boot-home-strip i:last-child { width: 32px; height: 32px; }
+      .boot-home-grid { display: grid; grid-template-columns: minmax(0,1fr); column-gap: 20px; row-gap: 24px; padding: 8px 16px 0; }
+      .boot-home-grid > div { display: flex; flex-direction: column; }
+      .boot-home-grid i:first-child { aspect-ratio: 4/3; border-radius: 0; }
+      .boot-home-grid i:nth-child(2) { width: 75%; height: 20px; margin: 12px auto 0; }
+      .boot-home-grid i:nth-child(3) { visibility: hidden; height: 24px; margin-top: 6px; }
+      @media (min-width: 560px) { .boot-home-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+      @media (min-width: 840px) { .boot-home-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+      @media (min-width: 1024px) {
+        .boot-home-toolbar, .boot-home-strip, .boot-home-grid { padding-inline: 24px; }
+      }
+      @media (min-width: 1120px) { .boot-home-grid { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+      @media (min-width: 1280px) { .boot-home-grid { column-gap: 24px; } .boot-home-search { width: 208px; } }
+      @media (min-width: 1440px) { .boot-home-grid { grid-template-columns: repeat(5,minmax(0,1fr)); } }
+
+      /* Shared geometry keeps the pre-JavaScript and React placeholders aligned. */
+      .loading-workspace { container-type: inline-size; }
+      .loading-preview-stage { position: relative; container-type: size; display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; min-height: 0; }
+      .loading-preview-stage .loading-preview-frame { width: min(100cqw, calc(100cqh * 16 / 9)); height: min(100cqh, calc(100cqw * 9 / 16)); max-width: 100%; flex: none; }
+      .loading-qurirecord-mark { position: absolute; inset: 0; margin: auto; width: min(64px, 20cqw, 40cqh); height: min(64px, 20cqw, 40cqh); background: var(--foreground, #252527); mask: url('/app-icons/qurirecord-spinner.svg') center / contain no-repeat; -webkit-mask: url('/app-icons/qurirecord-spinner.svg') center / contain no-repeat; animation: loading-qurirecord-rotate 2.4s linear infinite; pointer-events: none; }
+      html[data-theme="dark"] .loading-qurirecord-mark { background: var(--foreground, #eeeef0); }
+      @keyframes loading-qurirecord-rotate { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .loading-qurirecord-mark { animation: none; } }
+      .loading-playback { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; min-height: 56px; flex-shrink: 0; padding: 0 16px; }
+      .loading-playback-tools, .loading-playback-center { width: 192px; height: 36px; }
+      .loading-playback-volume { width: 152px; height: 36px; justify-self: end; }
+      @container (max-width: 760px) {
+        .loading-playback { grid-template-columns: auto minmax(max-content, 1fr) auto; }
+        .loading-playback-center { justify-self: center; }
+      }
+      @container (max-width: 520px) {
+        .loading-playback { gap: 8px; padding-inline: 8px; }
+        .loading-playback-tools { width: 112px; }
+        .loading-playback-center { width: 168px; }
+        .loading-playback-volume { width: 28px; height: 28px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot-shell boot-editor loading-workspace" role="status" aria-label="Loading editor" aria-busy="true">
+        <div class="boot-header" aria-hidden="true">
+          <div class="boot-header-start"><i class="loading-home-button"></i><i class="loading-title"></i><i class="loading-mcp"></i></div>
+          <div class="boot-header-end loading-header-end"><i class="loading-history"></i><i class="loading-publish"></i></div>
+        </div>
+        <div class="boot-body" aria-hidden="true">
+          <div class="boot-preview"><div class="boot-preview-tools"><i></i><i></i></div><div class="boot-canvas"><div class="loading-preview-stage"><i class="loading-preview-frame"></i><span class="loading-qurirecord-mark"></span></div></div></div>
+          <div class="boot-rail"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="boot-settings"><div class="boot-settings-header"><i></i><i></i></div><div class="boot-settings-body"><div class="boot-background-tabs"><i></i><i></i><i></i><i></i><i></i></div><div class="boot-swatches"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="boot-setting-slider"><i></i><i></i></div><div class="boot-setting-slider"><i></i><i></i></div><div class="boot-setting-slider"><i></i><i></i></div><div class="boot-setting-slider"><i></i><i></i></div></div></div>
+        </div>
+        <div class="loading-playback" aria-hidden="true"><i class="loading-playback-tools"></i><i class="loading-playback-center"></i><i class="loading-playback-volume"></i></div>
+        <div class="boot-timeline" aria-hidden="true"><div class="loading-track"><i class="loading-track-ruler"></i><i class="loading-track-clip"></i><i class="loading-track-head"></i><i class="loading-track-line"></i></div></div>
+      </div>
+      <div class="boot-shell boot-home" role="status" aria-label="Loading home" aria-busy="true">
+        <div class="boot-header" aria-hidden="true">
+          <div class="boot-header-start"><i class="loading-mcp"></i></div>
+          <div class="boot-header-end loading-header-end"><i class="loading-settings"></i></div>
+        </div>
+        <div class="boot-home-body" aria-hidden="true">
+          <div class="boot-home-panel">
+            <div class="boot-home-toolbar">
+              <div class="boot-home-heading"><i></i></div>
+              <div class="boot-home-tools"><i class="boot-home-search"></i><i class="boot-home-import"></i></div>
+            </div>
+            <div class="boot-home-strip"><i></i><i></i></div>
+            <div class="boot-home-grid"><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

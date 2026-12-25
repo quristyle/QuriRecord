@@ -1,0 +1,31 @@
+/* The playhead's scrub handle is a deliberate exception to the app's square
+   design language. src/lib/angularTheme.css zeroes every corner with an
+   unlayered `*, *::before, *::after { border-radius: 0 }` rule, so a utility
+   class cannot round this; the two-class descendant selector below outranks it.
+
+   `corner-shape: round` is not redundant: src/index.css sets
+   `corner-shape: squircle` on `*` so the shapes the editor draws over the video
+   match what the exporter renders. Under a squircle a radius paints a rounded
+   square, not a circle, so this handle opts itself out locally. Keep both
+   declarations, and do not "fix" this back to a square. */
+.playhead .cap {
+	/* 9999px, not 50%: collapsed the handle is a 16px square and reads as a
+	   circle, expanded it is a 68x16 pill that 50% would stretch into an ellipse. */
+	border-radius: 9999px;
+	corner-shape: round;
+}
+
+/* The painted knob is 16px, below a comfortable grab target. Widen only the hit
+   area so the circle stays small while the handle stays easy to catch. */
+.playhead .cap::after {
+	content: "";
+	position: absolute;
+	inset: -4px;
+}
+
+/* The hover ghost sits in the same band as the handle, so it rounds the same way
+   and for the same reasons. Its `rounded-full` utility was inert under the reset. */
+.ghost .ghostHead {
+	border-radius: 9999px;
+	corner-shape: round;
+}

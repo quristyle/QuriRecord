@@ -1,0 +1,398 @@
+.electronDrag {
+	-webkit-app-region: drag;
+}
+
+.electronNoDrag {
+	-webkit-app-region: no-drag;
+}
+
+.bar {
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: max-content;
+	max-width: 1200px;
+	background: var(--launch-bar-bg);
+	border: 1px solid var(--launch-bar-border);
+	padding: 4px 6px;
+	box-shadow: var(--launch-bar-shadow);
+	overflow: visible;
+	position: relative;
+	transform-origin: center bottom;
+}
+
+.barStateViewport {
+	position: relative;
+	display: flex;
+	align-items: center;
+	flex: 0 1 auto;
+	min-height: 30px;
+	min-width: fit-content;
+	padding-right: 2px;
+}
+
+.bar[data-hud-dragging="true"] {
+	cursor: grabbing;
+}
+
+.barState {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex: 0 1 auto;
+	white-space: nowrap;
+	min-width: fit-content;
+	pointer-events: auto;
+}
+
+.recordingControls {
+	position: relative;
+	display: flex;
+	align-items: center;
+	width: max-content;
+	height: 30px;
+	gap: 1px;
+}
+
+.hudAction,
+.recordingControls > button {
+	width: 30px;
+	min-width: 30px;
+	height: 30px;
+	padding: 0;
+	-webkit-app-region: no-drag;
+}
+
+/* The record button is the one deliberate exception to the app's square-corner
+   design language: it and its white dot stay circular. The `* { border-radius: 0 }`
+   reset in src/lib/angularTheme.css is unlayered, so a descendant class selector
+   is what gives these rules the specificity to win. corner-shape must be reset
+   too: src/index.css puts `corner-shape: squircle` on `*`, which turns a 50%
+   radius into a superellipse rather than a circle. */
+.recordingControls .recordControl,
+.recordingControls .recordControl .recDot {
+	border-radius: 50%;
+	corner-shape: round;
+}
+
+/* The shared 1.75 stroke reads heavy at the bar's smaller icon size. */
+.recordingControls svg :is(path, circle, rect, line, polyline, polygon),
+.captureControls svg :is(path, circle, rect, line, polyline, polygon),
+.hudClose svg :is(path, circle, rect, line, polyline, polygon) {
+	stroke-width: 1.5;
+}
+
+/* Icon only: the source name lives in the tooltip and the sr-only description. */
+.recordingControls .sourceControl {
+	width: 30px;
+	min-width: 30px;
+	max-width: 30px;
+	padding: 0;
+	justify-content: center;
+}
+
+/* Keeps the last control clear of the corner badge that overlaps the frame. */
+.idleControls {
+	padding-right: 4px;
+}
+
+/* Hide-HUD straddles the bar's top-right edge rather than sitting inside it, so
+   it needs its own surface to stay legible over whatever is behind the panel,
+   and the no-drag region that `.recordingControls > button` gives the row. */
+.hudClose {
+	position: absolute;
+	top: -7px;
+	right: -7px;
+	z-index: 2;
+	width: 16px;
+	min-width: 16px;
+	height: 16px;
+	padding: 0;
+	color: var(--launch-text-muted);
+	background: var(--launch-bar-bg);
+	border: 1px solid var(--launch-bar-border);
+	-webkit-app-region: no-drag;
+}
+
+/* The close badge is the second sanctioned exception to the square-corner
+   design language, alongside the record button above: overhanging the frame it
+   reads as a badge, and a badge is round. `.bar` gives the two-class descendant
+   selector the specificity to beat the unlayered `* { border-radius: 0 }` reset
+   in src/lib/angularTheme.css.
+
+   `corner-shape: round` is NOT redundant: src/index.css puts
+   `corner-shape: squircle` on `*`, under which a 50% radius paints a rounded
+   square rather than a circle. Keep both declarations. */
+.bar .hudClose {
+	border-radius: 50%;
+	corner-shape: round;
+}
+
+.hudClose:is(:hover, :focus-visible) {
+	color: var(--launch-text);
+}
+
+.recordControl {
+	position: relative;
+}
+
+.countdownValue {
+	display: grid;
+	place-items: center;
+	font-size: 20px;
+	line-height: 1;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.countdownDigits {
+	position: relative;
+	display: block;
+	width: 24px;
+	height: 24px;
+	overflow: hidden;
+}
+
+.countdownDigit {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+}
+
+.countdownCancel {
+	position: absolute;
+	opacity: 0;
+	transform: scale(0.75);
+	transition:
+		opacity var(--ui-feedback),
+		transform var(--ui-spring, 250ms ease-out);
+}
+
+.recordControl[data-countdown]:is(:hover, :focus-visible) .countdownValue {
+	opacity: 0;
+}
+
+.recordControl[data-countdown]:is(:hover, :focus-visible) .countdownCancel {
+	opacity: 1;
+	transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.countdownCancel {
+		transition: none;
+	}
+}
+
+.recordingTimer {
+	min-width: 42px;
+	padding: 0 2px;
+	text-align: center;
+	color: var(--danger);
+}
+
+.captureControls {
+	display: flex;
+	align-items: center;
+	gap: 1px;
+	height: 30px;
+}
+
+.captureDivider {
+	width: 1px;
+	height: 16px;
+	margin: 0 5px;
+	background: color-mix(in oklab, var(--separator) 65%, transparent);
+}
+
+.webcamHudDock {
+	position: absolute;
+	z-index: 1;
+	left: calc(100% + 10px + var(--hud-centering-inset, 0px));
+	bottom: 0;
+	cursor: grab;
+}
+
+.recordingWebcamPreview[data-hud-layout="stacked"] .webcamHudDock {
+	left: 50%;
+	top: calc(100% + 10px);
+	bottom: auto;
+	transform: translateX(-50%);
+}
+
+.recordingFinalizing {
+	display: flex;
+	justify-content: center;
+}
+
+.recordingBar {
+	border-color: var(--separator);
+	padding: 4px 8px;
+	box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+}
+
+.recordingBar[data-recording-state="paused"] {
+	border-color: var(--warning);
+}
+
+.sep {
+	width: 1px;
+	height: 16px;
+	background: color-mix(in oklab, var(--launch-border-strong) 65%, transparent);
+	margin: 0 4px;
+	flex-shrink: 0;
+}
+
+.menuCard {
+	width: 300px;
+	max-height: 400px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	scrollbar-width: thin;
+	scrollbar-color: var(--launch-border-strong) transparent;
+	pointer-events: auto;
+}
+
+@keyframes menuCardIn {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.menuCard::-webkit-scrollbar {
+	width: 4px;
+}
+
+.menuCard::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.menuCard::-webkit-scrollbar-thumb {
+	background: var(--launch-border-strong);
+}
+
+.ddLabel {
+	font-size: 9px;
+	font-weight: 600;
+	color: var(--launch-label);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	padding: 6px 10px 4px;
+}
+
+/* Rounded by the record-button exception above. */
+.recDot {
+	width: 11px;
+	height: 11px;
+	background: #fff;
+}
+
+/* The stop glyph sits on a ghost button, so it carries the recording colour. */
+.stopSquare {
+	width: 12px;
+	height: 12px;
+	background: var(--danger);
+}
+
+.recDotBlink {
+	animation: blink 1.2s ease-in-out infinite;
+}
+
+.recordingWebcamPreview {
+	width: 230px;
+	height: 230px;
+	position: fixed;
+	left: 32px;
+	bottom: 32px;
+	overflow: visible;
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	will-change: transform;
+	z-index: 120;
+}
+
+.recordingWebcamPreview:active {
+	cursor: grabbing;
+}
+
+/* Pointer capture can leave the preview or cross HUD controls mid-drag. */
+:global(html[data-webcam-preview-cursor]),
+:global(html[data-webcam-preview-cursor] *) {
+	cursor: var(--webcam-preview-cursor) !important;
+}
+
+.recordingWebcamPreviewVideo {
+	background: var(--launch-surface);
+	display: block;
+	height: 100%;
+	width: 100%;
+	object-fit: cover;
+	border-radius: inherit;
+	overflow: hidden;
+	transform: translateZ(0);
+}
+
+.webcamUnavailable {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 96px;
+	width: 100%;
+	padding: 12px;
+	border: 1px solid var(--launch-border-strong);
+	background: color-mix(in srgb, var(--launch-bar-bg) 94%, var(--launch-text));
+	color: var(--launch-text-muted);
+	font-size: 12px;
+	line-height: 1.35;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+.webcamUnavailable[data-floating] {
+	height: 100%;
+	padding-inline: 32px;
+	font-size: 13px;
+}
+
+.webcamUnavailable p {
+	color: var(--launch-text);
+	font-weight: 600;
+}
+
+.webcamUnavailable button {
+	min-height: 28px;
+	padding-inline: 4px;
+}
+
+@keyframes blink {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.2;
+	}
+}
+
+.micSelect {
+	color-scheme: dark;
+}
+
+.micSelect option {
+	background-color: var(--surface);
+	color: var(--foreground);
+}

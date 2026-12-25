@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "platform": "win32",
+  "arch": "x64",
+  "helpers": {
+    "wgc-capture": {
+      "binaryName": "wgc-capture.exe",
+      "binarySha256": "310ec15662731d2401eafcf88394880114bb420758c3c5e920c6616b44a25180",
+      "sourceDir": "electron/native/wgc-capture",
+      "sourceFingerprint": "9e2dcf34e14cc2d9016546ade42854b0a547b04a3d27d2193005cfb361f567a3",
+      "updatedAt": "2026-12-24T09:26:11.538Z"
+    },
+    "cursor-monitor": {
+      "binaryName": "cursor-monitor.exe",
+      "binarySha256": "3fa21f01e0f20382d88a26f339d57c879735dcb103ed04f964143dd6323332bb",
+      "sourceDir": "electron/native/cursor-monitor",
+      "sourceFingerprint": "e116a25ca203d336bc82baaa4b0aa019951b204da4f397d5c9d08a6b794f6d67",
+      "updatedAt": "2026-12-24T09:26:16.616Z"
+    },
+    "qurirecord-gpu-export": {
+      "binaryName": "qurirecord-gpu-export.exe",
+      "binarySha256": "00ce945f2dc2423fcb293ce24350a1d0ddace2531e584162e818e0a6552ccb8a",
+      "sourceDir": "electron/native/gpu-export-probe",
+      "sourceFingerprint": "faca8b9fe3f50102aa9c0db06208fbb32fc9981f776cb058d9055e5489fcd5fd",
+      "updatedAt": "2026-12-24T09:26:13.750Z"
+    },
+    "qurirecord-nvidia-cuda-compositor": {
+      "binaryName": "qurirecord-nvidia-cuda-compositor.exe",
+      "binarySha256": "606127b134c56413b24fbfe1e19881542c4d18b0e3e371a502b24639ef59c2f4",
+      "sourceDir": "electron/native/nvidia-cuda-compositor",
+      "sourceFingerprint": "a4f0024b4f3e3ada20047d4f431ccbb0b7c3069cb8f470be4d6f9df605b47071",
+      "updatedAt": "2026-11-22T02:13:52.175Z"
+    }
+  }
+}
