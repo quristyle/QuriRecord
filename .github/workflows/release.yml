@@ -176,27 +176,31 @@ jobs:
           Copy-Item -Recurse "$ffmpeg/ffmpeg.exe.sources/*" $stage
           Copy-Item "$ffmpeg/ffmpeg.exe.LICENSE" (Join-Path $stage "ffmpeg.LICENSE")
           Copy-Item "$ffmpeg/ffmpeg.exe.README"  (Join-Path $stage "ffmpeg.README")
-          New-Item -ItemType Directory -Force dist | Out-Null
-          Compress-Archive -Path "$stage/*" -DestinationPath "dist/QuriRecord-$env:VER-ffmpeg-sources-windows-x64.zip"
+          New-Item -ItemType Directory -Force out | Out-Null
+          Compress-Archive -Path "$stage/*" -DestinationPath "out/QuriRecord-$env:VER-ffmpeg-sources-windows-x64.zip"
 
       - name: 올릴 것만 추려 내기
         # electron-builder 는 release/ 에 blockmap·latest.yml·builder-debug.yml
-        # 같은 부산물도 같이 남긴다. 계약한 이름만 dist/ 로 옮겨서, 릴리스에
+        # 같은 부산물도 같이 남긴다. 계약한 이름만 out/ 으로 옮겨서, 릴리스에
         # 엉뚱한 파일이 섞이지 않게 한다. 없으면 **여기서 실패해야 한다** —
         # 이름이 어긋난 채 릴리스가 나가면 자료실이 조용히 비어 보인다.
+        #
+        # **dist/ 를 쓰지 않는다.** 그 자리는 vite build 의 출력이라 렌더러
+        # 산출물(app-icons/ 등)이 이미 들어 있다. 거기에 설치 파일을 얹으면
+        # 디렉터리까지 자산으로 올라가 릴리스 단계가 죽는다 — 실제로 죽었다.
         shell: bash
         run: |
           set -euo pipefail
           for name in "QuriRecord-$VER-windows-x64.exe" "QuriRecord-$VER-windows-x64.zip"; do
             [ -f "release/$name" ] || { echo "::error::release/$name 이 없다. electron-builder.json5 의 artifactName 을 확인할 것."; exit 1; }
-            cp "release/$name" "dist/$name"
+            cp "release/$name" "out/$name"
           done
-          ls -lh dist/
+          ls -lh out/
 
       - uses: actions/upload-artifact@v4
         with:
           name: windows-x64
-          path: dist/*
+          path: out/*
           if-no-files-found: error
 
   # ------------------------------------------------------------------ Linux
@@ -264,23 +268,23 @@ jobs:
           set -euo pipefail
           ffmpeg=node_modules/ffmpeg-static
           stage="$RUNNER_TEMP/ffmpeg-sources"
-          rm -rf "$stage" && mkdir -p "$stage" dist
+          rm -rf "$stage" && mkdir -p "$stage" out
           cp -R "$ffmpeg/ffmpeg.sources/." "$stage/"
           cp "$ffmpeg/ffmpeg.LICENSE" "$ffmpeg/ffmpeg.README" "$stage/"
-          (cd "$stage" && zip -qr "$GITHUB_WORKSPACE/dist/QuriRecord-$VER-ffmpeg-sources-linux-x64.zip" .)
+          (cd "$stage" && zip -qr "$GITHUB_WORKSPACE/out/QuriRecord-$VER-ffmpeg-sources-linux-x64.zip" .)
 
       - name: 올릴 것만 추려 내기
         run: |
           set -euo pipefail
           name="QuriRecord-$VER-linux-x64.AppImage"
           [ -f "release/$name" ] || { echo "::error::release/$name 이 없다. electron-builder.json5 의 artifactName 을 확인할 것."; exit 1; }
-          cp "release/$name" "dist/$name"
-          ls -lh dist/
+          cp "release/$name" "out/$name"
+          ls -lh out/
 
       - uses: actions/upload-artifact@v4
         with:
           name: linux-x64
-          path: dist/*
+          path: out/*
           if-no-files-found: error
 
   # ---------------------------------------------------------------- Release
@@ -296,11 +300,23 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          path: dist
+          path: out
           merge-multiple: true
 
       - name: 받은 것 확인
-        run: ls -lh dist/
+        # 디렉터리가 하나라도 섞이면 gh 가 그것을 자산으로 올리려다 죽는다
+        # ("read out/<이름>: is a directory"). 올리기 전에 **파일만 있는지**
+        # 보고, 아니면 여기서 멈춘다 — 자산이 반쯤 올라간 릴리스보다 낫다.
+        run: |
+          set -euo pipefail
+          ls -lh out/
+          stray=$(find out -mindepth 1 -maxdepth 1 ! -type f)
+          if [ -n "$stray" ]; then
+            echo "::error::out/ 에 파일이 아닌 것이 있다:"; echo "$stray"
+            exit 1
+          fi
+          count=$(find out -mindepth 1 -maxdepth 1 -type f | wc -l)
+          [ "$count" = "5" ] || { echo "::error::자산이 5개가 아니다: ${count}개"; exit 1; }
 
       - name: GitHub Release 만들기 (있으면 덮어쓰기)
         # 같은 태그로 다시 돌릴 수 있어야 한다. 한쪽 OS 만 실패해서 재실행하는
@@ -313,9 +329,9 @@ jobs:
           set -euo pipefail
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "릴리스 $TAG 가 이미 있다. 자산만 갈아 끼운다."
-            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$TAG" out/* --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" \
+            gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" \
               --title "$TAG" --generate-notes
           fi
 
