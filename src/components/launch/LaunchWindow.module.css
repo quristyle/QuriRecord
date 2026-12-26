@@ -309,13 +309,14 @@
 	padding: 6px 10px 4px;
 }
 
-/* The record glyph: sized to the capture icon beside it, and painted rather
-   than nested so the white centre needs no extra element. Rounded by the
-   exception above. */
+/* The record glyph: a shade wider than the capture icon's ink beside it, which
+   is what it takes for red on the dark bar to read as the same size. Painted
+   rather than nested, so the white centre needs no extra element. Rounded by
+   the exception above. */
 .recDot {
-	width: 15px;
-	height: 15px;
-	background: radial-gradient(circle at center, #fff 0 2.75px, var(--danger) 2.75px);
+	width: 17px;
+	height: 17px;
+	background: radial-gradient(circle at center, #fff 0 3.1px, var(--danger) 3.1px);
 }
 
 /* The stop glyph sits on a ghost button, so it carries the recording colour. */

@@ -339,13 +339,11 @@ export function LaunchWindow() {
 		beginInteractiveHudAction,
 		syncSelectedSource,
 	]);
+	// Pressing record with nothing chosen yet asks what to capture and then
+	// records: the press was the answer, so it should not be needed twice.
 	const recordAfterPickingSource = async () => {
 		if (!(await handlePickOnScreen())) return;
-		const recordingPlatform =
-			platform ?? (await window.electronAPI.getPlatform().catch(() => null));
-		if (recordingPlatform === "win32" || recordingPlatform === "darwin") {
-			await toggleRecording();
-		}
+		await toggleRecording();
 	};
 
 	useEffect(() => {
