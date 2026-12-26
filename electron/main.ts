@@ -354,6 +354,11 @@ function closeEditorWindowBypassingUnsavedPrompt(window: BrowserWindow | null) {
 	window.close();
 }
 
+// Closing the editor window leaves QuriRecord ready to record instead of
+// quitting it. macOS keeps the app alive by itself; the others have to put the
+// HUD back, or the last window closing takes the whole app down.
+const EDITOR_CLOSES_TO_HUD = process.platform === "win32" || process.platform === "linux";
+
 function closeEditorWindowToHud(window: BrowserWindow | null) {
 	if (!window || window.isDestroyed()) {
 		return;
@@ -1031,7 +1036,7 @@ function createEditorWindowWrapper(inactive = false, background = false) {
 	});
 
 	const closeAfterSave = () => {
-		if (process.platform === "win32" && !isAppQuitting) closeEditorWindowToHud(editorWindow);
+		if (EDITOR_CLOSES_TO_HUD && !isAppQuitting) closeEditorWindowToHud(editorWindow);
 		else closeEditorWindowBypassingUnsavedPrompt(editorWindow);
 	};
 	let closeSaveRequestId = 0;
@@ -1065,7 +1070,7 @@ function createEditorWindowWrapper(inactive = false, background = false) {
 	editorWindow.once("closed", closeSave.dispose);
 	editorWindow.on("close", (event) => {
 		if (isForceClosing || !editorHasUnsavedChanges) {
-			if (process.platform === "win32" && !isForceClosing && !isAppQuitting) {
+			if (EDITOR_CLOSES_TO_HUD && !isForceClosing && !isAppQuitting) {
 				event.preventDefault();
 				closeEditorWindowToHud(editorWindow);
 			}
