@@ -3,6 +3,7 @@ import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { recordingEditorLoading } from "../../recordingEditorLoading";
+import { LINUX_PORTAL_RESTORE_TOKEN_FILE } from "../constants";
 import { getLinuxPortalCaptureBinaryPath } from "../paths/binaries";
 import { rememberApprovedLocalReadPath } from "../project/manager";
 import { isLikelyLinuxWaylandSession } from "../register/sourceMapping";
@@ -356,7 +357,12 @@ export async function startLinuxPortalCapture(options: {
 			`${outputPath}.cursor.json`,
 			...(options.systemAudio ? ["--system-audio"] : []),
 			...(options.startPaused ? ["--start-paused"] : []),
-			...(process.env.QURIRECORD_LINUX_PORTAL_CURSOR_PERSIST === "1" ? [] : ["--no-persist"]),
+			// Keep the portal's answer, so only the first recording has to ask
+			// which screen to capture. QURIRECORD_LINUX_PORTAL_CURSOR_PERSIST=0
+			// goes back to asking every time.
+			...(process.env.QURIRECORD_LINUX_PORTAL_CURSOR_PERSIST === "0"
+				? ["--no-persist"]
+				: ["--restore-token-file", LINUX_PORTAL_RESTORE_TOKEN_FILE]),
 		],
 		{ stdio: ["pipe", "pipe", "pipe"] },
 	);

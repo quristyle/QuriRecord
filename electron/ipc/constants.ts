@@ -11,6 +11,8 @@ export const SHORTCUTS_FILE = path.join(USER_DATA_PATH, "shortcuts.json");
 export const RECORDINGS_SETTINGS_FILE = path.join(USER_DATA_PATH, "recordings-settings.json");
 export const COUNTDOWN_SETTINGS_FILE = path.join(USER_DATA_PATH, "countdown-settings.json");
 export const APP_SETTINGS_FILE = path.join(USER_DATA_PATH, "app-settings.json");
+// What the Wayland portal hands back so the next recording can skip its dialog.
+export const LINUX_PORTAL_RESTORE_TOKEN_FILE = path.join(USER_DATA_PATH, "portal-restore-token");
 export const AUTO_RECORDING_PREFIX = "recording-";
 export const ALLOW_QURIRECORD_WINDOW_CAPTURE = Boolean(process.env["VITE_DEV_SERVER_URL"]);
 export const RECORDING_SESSION_MANIFEST_SUFFIX = ".qurirecord-session.json";
