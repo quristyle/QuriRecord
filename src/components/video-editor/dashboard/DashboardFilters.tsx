@@ -18,6 +18,7 @@ export function DashboardFilters({
 	setSelecting,
 	selected,
 	setSelected,
+	clearSelection,
 	sort,
 	setSort,
 	sortDirection,
@@ -38,6 +39,7 @@ export function DashboardFilters({
 	| "setSelecting"
 	| "selected"
 	| "setSelected"
+	| "clearSelection"
 	| "sort"
 	| "setSort"
 	| "sortDirection"
@@ -129,8 +131,8 @@ export function DashboardFilters({
 								}
 								aria-pressed={selecting}
 								onClick={() => {
-									setSelecting(!selecting);
-									setSelected([]);
+									if (selecting) clearSelection();
+									else setSelecting(true);
 								}}
 							>
 								<CheckSquare className="size-3.5" aria-hidden="true" />
@@ -249,7 +251,7 @@ export function DashboardFilters({
 							? uiText("ui.cleanup.deselectAll", "Deselect all")
 							: uiText("ui.cleanup.selectVisible", "Select all visible")}
 					</Button>
-					<span>
+					<span role="status">
 						{uiText("ui.selectedCount", undefined, {
 							count: selected.length,
 							number: new Intl.NumberFormat(locale).format(selected.length),
@@ -260,20 +262,14 @@ export function DashboardFilters({
 							variant="destructive"
 							size="sm"
 							disabled={busy}
+							aria-keyshortcuts="Delete"
 							onClick={() => void deleteEntries(selected)}
 						>
 							<Trash className="size-3.5" aria-hidden="true" />
 							{uiText("ui.cleanup.reviewDelete", "Review deletion…")}
 						</Button>
 					)}
-					<Button
-						variant="ghost"
-						size="sm"
-						onClick={() => {
-							setSelecting(false);
-							setSelected([]);
-						}}
-					>
+					<Button variant="ghost" size="sm" onClick={clearSelection}>
 						{uiText("ui.cancel")}
 					</Button>
 				</div>

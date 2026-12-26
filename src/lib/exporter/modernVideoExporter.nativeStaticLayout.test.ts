@@ -1152,6 +1152,27 @@ describe("ModernVideoExporter native static-layout eligibility", () => {
 			),
 		).not.toContain("unsupported-webcam-color-grade");
 	});
+	it("uses the shared renderer for a webcam the model cartoons", () => {
+		const exporter = createExporter({
+			nativeMetalExport: true,
+			webcam: {
+				enabled: true,
+				sourcePath: "/Users/quri/webcam.mp4",
+				cartoonMode: "ml",
+			},
+		});
+		Object.assign(window.electronAPI, { metalExportEnabled: true });
+		const reasons = getNativeStaticLayoutSkipReasons(
+			exporterInternals(exporter).session,
+			exporterInternals(exporter).operations,
+			{ audioMode: "none" },
+			videoInfo,
+			60,
+		);
+		expect(reasons).toContain("unsupported-webcam-ml-cartoon");
+		// The shader is not what is drawing, so its own reason stays away.
+		expect(reasons).not.toContain("unsupported-webcam-cartoon");
+	});
 	it("uses the shared renderer for native speed timelines with a webcam", () => {
 		const speedRegions: SpeedRegion[] = [
 			{ id: "speed-1", startMs: 1000, endMs: 4000, speed: 1.5 },

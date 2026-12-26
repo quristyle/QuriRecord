@@ -249,6 +249,16 @@
 		"webcamCartoonAmount": "Amount",
 		"webcamCartoonOutlineWidth": "Line width",
 		"webcamCartoonOutlineThreshold": "Line threshold",
+		"webcamCartoonMode": "Mode",
+		"webcamCartoonModeShader": "Shader",
+		"webcamCartoonModeModel": "Model",
+		"webcamCartoonModelNotDownloaded": "not downloaded",
+		"webcamCartoonMlBlend": "Blend",
+		"webcamCartoonModelLicense": "Downloading accepts the author's terms:",
+		"webcamCartoonModelFallback": "The model cannot draw the camera, so the shader does instead. {{error}}",
+		"webcamCartoonModelDownloading": "Downloading the cartoon model",
+		"webcamCartoonModelDownload": "Download model ({{size}} MB)",
+		"webcamCartoonModelDelete": "Delete model",
 		"webcamCartoonSkinTint": "Skin tint"
 	},
 	"sections": {

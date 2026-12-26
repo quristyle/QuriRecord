@@ -111,6 +111,7 @@
 	"showInFolder": "Mostra nella cartella",
 	"deleteRecording": "Elimina registrazione",
 	"deleteSourceFilesAction": "Elimina…",
+	"deleteShortcut": "Canc / D",
 	"selectRawFilesToDelete": "Seleziona i file originali da eliminare",
 	"selectRecordings": "Seleziona registrazioni",
 	"confirmDeleteSourceFiles": "Spostare i file sorgente selezionati nel Cestino? I progetti che li utilizzano non potranno più riprodurli. Puoi ripristinare i file dal Cestino nella posizione originale.",

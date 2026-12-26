@@ -14,7 +14,13 @@ import {
 	WEBCAM_ROUNDNESS_VERSION,
 	type WebcamOverlaySettings,
 } from "./types";
-import { NEUTRAL_WEBCAM_CARTOON, type WebcamCartoon, WEBCAM_CARTOON_RANGE } from "./webcamCartoon";
+import {
+	DEFAULT_WEBCAM_CARTOON_ML_BLEND,
+	NEUTRAL_WEBCAM_CARTOON,
+	type WebcamCartoon,
+	WEBCAM_CARTOON_ML_BLEND_RANGE,
+	WEBCAM_CARTOON_RANGE,
+} from "./webcamCartoon";
 import {
 	NEUTRAL_WEBCAM_COLOR_GRADE,
 	type WebcamColorGrade,
@@ -43,6 +49,14 @@ function normalizeCartoonChannel(
 	const { min, max } = WEBCAM_CARTOON_RANGE[channel];
 	const clamped = clamp(value, min, max);
 	return clamped === NEUTRAL_WEBCAM_CARTOON[channel] ? undefined : clamped;
+}
+
+// Absent stays absent again: a fully blended model frame is what the mode means.
+function normalizeCartoonMlBlend(value: number | undefined): number | undefined {
+	if (!isFiniteNumber(value)) return undefined;
+	const { min, max } = WEBCAM_CARTOON_ML_BLEND_RANGE;
+	const clamped = clamp(value, min, max);
+	return clamped === DEFAULT_WEBCAM_CARTOON_ML_BLEND ? undefined : clamped;
 }
 
 export function normalizeProjectWebcam(editor: Partial<ProjectEditorState>): WebcamOverlaySettings {
@@ -153,5 +167,7 @@ export function normalizeProjectWebcam(editor: Partial<ProjectEditorState>): Web
 			"cartoonOutlineThreshold",
 		),
 		cartoonPalette: normalizeCartoonChannel(webcam.cartoonPalette, "cartoonPalette"),
+		cartoonMode: webcam.cartoonMode === "ml" ? "ml" : undefined,
+		cartoonMlBlend: normalizeCartoonMlBlend(webcam.cartoonMlBlend),
 	};
 }

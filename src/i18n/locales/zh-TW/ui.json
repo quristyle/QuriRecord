@@ -111,6 +111,7 @@
 	"showInFolder": "在資料夾中顯示",
 	"deleteRecording": "刪除錄製內容",
 	"deleteSourceFilesAction": "刪除…",
+	"deleteShortcut": "Del / D",
 	"selectRawFilesToDelete": "選擇要刪除的原始檔案",
 	"selectRecordings": "選取錄影",
 	"confirmDeleteSourceFiles": "將所選來源檔案移至垃圾桶？使用這些檔案的專案將無法再播放它們。你可以從垃圾桶將檔案還原至原始位置。",

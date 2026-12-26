@@ -111,6 +111,7 @@
 	"showInFolder": "Im Ordner anzeigen",
 	"deleteRecording": "Aufnahme löschen",
 	"deleteSourceFilesAction": "Löschen…",
+	"deleteShortcut": "Entf / D",
 	"selectRawFilesToDelete": "Rohdateien zum Löschen auswählen",
 	"selectRecordings": "Aufnahmen auswählen",
 	"confirmDeleteSourceFiles": "Die ausgewählten Quelldateien in den Papierkorb verschieben? Projekte, die diese Dateien verwenden, können sie nicht mehr abspielen. Du kannst sie aus dem Papierkorb an ihrem ursprünglichen Speicherort wiederherstellen.",

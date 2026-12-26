@@ -111,6 +111,7 @@
 	"showInFolder": "Show in folder",
 	"deleteRecording": "Delete recording",
 	"deleteSourceFilesAction": "Delete…",
+	"deleteShortcut": "Del / D",
 	"selectRawFilesToDelete": "Select raw files to delete",
 	"selectRecordings": "Select recordings",
 	"confirmDeleteSourceFiles": "Move the selected source files to Trash? Projects using these files will no longer be able to play them. You can restore the files from Trash to their original location.",

@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type { PreviewProxyProfile } from "../src/lib/preview-proxy/profile";
 import type { CaptureCropRegion } from "../src/shared/captureCrop";
 import type { CaptionModelDownloadProgress, CaptionModelId } from "../src/shared/captionModels";
+import type { WebcamCartoonModelProgress } from "../src/shared/webcamCartoonModel";
 import type { HudOverlayRegion } from "./hudOverlayBounds";
 import type { RecordingSessionData } from "./ipc/types";
 import { invokeWithDiagnostics, sendOperationDiagnostic } from "./preloadDiagnostics";
@@ -928,6 +929,21 @@ contextBridge.exposeInMainWorld("electronAPI", {
 		) => callback(payload);
 		ipcRenderer.on("caption-model-download-progress", listener);
 		return () => ipcRenderer.removeListener("caption-model-download-progress", listener);
+	},
+
+	getWebcamCartoonModel: () => ipcRenderer.invoke("get-webcam-cartoon-model"),
+	downloadWebcamCartoonModel: () => ipcRenderer.invoke("download-webcam-cartoon-model"),
+	deleteWebcamCartoonModel: () => ipcRenderer.invoke("delete-webcam-cartoon-model"),
+	prepareWebcamCartoonSession: () => ipcRenderer.invoke("prepare-webcam-cartoon-session"),
+	runWebcamCartoonFrame: (frame: { width: number; height: number; pixels: Uint8Array }) =>
+		ipcRenderer.invoke("run-webcam-cartoon-frame", frame),
+	onWebcamCartoonModelDownloadProgress: (
+		callback: (state: WebcamCartoonModelProgress) => void,
+	) => {
+		const listener = (_event: Electron.IpcRendererEvent, payload: WebcamCartoonModelProgress) =>
+			callback(payload);
+		ipcRenderer.on("webcam-cartoon-model-download-progress", listener);
+		return () => ipcRenderer.removeListener("webcam-cartoon-model-download-progress", listener);
 	},
 
 	getParakeetModelStatus: () => {

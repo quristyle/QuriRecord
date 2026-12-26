@@ -111,6 +111,7 @@
 	"showInFolder": "Klasörde göster",
 	"deleteRecording": "Kaydı sil",
 	"deleteSourceFilesAction": "Sil…",
+	"deleteShortcut": "Del / D",
 	"selectRawFilesToDelete": "Silinecek ham dosyaları seç",
 	"selectRecordings": "Kayıtları seç",
 	"confirmDeleteSourceFiles": "Seçilen kaynak dosyaları Çöp Sepetine taşınsın mı? Bu dosyaları kullanan projeler artık onları oynatamayacaktır. Dosyaları Çöp Sepetinden orijinal konumlarına geri yükleyebilirsiniz.",

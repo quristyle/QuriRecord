@@ -111,6 +111,7 @@
 	"showInFolder": "フォルダーに表示",
 	"deleteRecording": "録画を削除",
 	"deleteSourceFilesAction": "削除…",
+	"deleteShortcut": "Del / D",
 	"selectRawFilesToDelete": "削除する元ファイルを選択",
 	"selectRecordings": "録画を選択",
 	"confirmDeleteSourceFiles": "選択した元ファイルをゴミ箱に移動しますか？これらのファイルを使用するプロジェクトでは再生できなくなります。ファイルはゴミ箱から元の場所に戻せます。",

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getWebcamMlTextureSize } from "@/lib/exporter/webcamMlToonPass";
 import { getWebcamToonTextureSize } from "@/lib/exporter/webcamToonPass";
 import {
 	MAX_POSTERISE_LEVELS,
@@ -11,9 +12,11 @@ import {
 	getCartoonPosteriseLevels,
 	isNeutralWebcamCartoon,
 	isWebcamCartoonActive,
+	isWebcamMlCartoonActive,
 	NEUTRAL_WEBCAM_CARTOON,
 	planWebcamImage,
 	resolveWebcamCartoon,
+	resolveWebcamCartoonMode,
 	type WebcamImageSettings,
 } from "./webcamCartoon";
 import { getWebcamColorGradeFilter, resolveWebcamColorGrade } from "./webcamColorGrade";
@@ -206,5 +209,117 @@ describe("getWebcamToonTextureSize", () => {
 				displayShortSide: 300,
 			}),
 		).toBeNull();
+	});
+});
+
+describe("the model cartoon mode", () => {
+	const ML: WebcamImageSettings = { cartoonMode: "ml" };
+
+	it("is off until it is chosen, and off again at a blend of zero", () => {
+		expect(isWebcamMlCartoonActive({})).toBe(false);
+		expect(isWebcamMlCartoonActive(ML)).toBe(true);
+		expect(isWebcamMlCartoonActive({ ...ML, cartoonMlBlend: 0 })).toBe(false);
+		expect(resolveWebcamCartoonMode({})).toBe("shader");
+		expect(resolveWebcamCartoonMode(ML)).toBe("ml");
+	});
+
+	it("takes the shader's place rather than running beside it", () => {
+		const webcam = { ...ML, cartoonAmount: 1, cartoonPalette: 1 };
+		expect(isWebcamCartoonActive(webcam)).toBe(false);
+		const plan = planWebcamImage(webcam);
+		expect(plan.mode).toBe("ml");
+		expect(plan.toon).toBeNull();
+	});
+
+	it("never grades the same pixel twice", () => {
+		for (const grade of GRADES) {
+			const webcam = { ...grade, ...ML };
+			const plan = planWebcamImage(webcam);
+			expect(plan.ml).not.toBeNull();
+			// The model has no grade of its own, so CSS carries it, exactly once.
+			expect(plan.colorFilter).toBe(getWebcamColorGradeFilter(webcam));
+			expect(plan.toon).toBeNull();
+		}
+	});
+
+	it("falls back to the shader the project still carries when no model is loaded", () => {
+		const withShader = planWebcamImage({ ...ML, cartoonAmount: 0.8 }, { ml: false });
+		expect(withShader.mode).toBe("shader");
+		expect(withShader.toon).not.toBeNull();
+		expect(withShader.colorFilter).toBe("none");
+	});
+
+	it("falls back to no cartoon at all when the project carries no shader either", () => {
+		const plain = planWebcamImage({ ...ML, brightness: 1.2 }, { ml: false });
+		expect(plain.mode).toBe("plain");
+		expect(plain.toon).toBeNull();
+		expect(plain.ml).toBeNull();
+		expect(plain.colorFilter).toBe(getWebcamColorGradeFilter({ brightness: 1.2 }));
+	});
+
+	it("counts as a change the Reset button can undo", () => {
+		expect(isNeutralWebcamCartoon({})).toBe(true);
+		expect(isNeutralWebcamCartoon(ML)).toBe(false);
+		expect(isNeutralWebcamCartoon({ cartoonMlBlend: 0.4 })).toBe(false);
+	});
+});
+
+describe("normalizeProjectWebcam for the model mode", () => {
+	const settings = (webcam: Partial<WebcamOverlaySettings>) =>
+		normalizeProjectWebcam({ webcam: webcam as WebcamOverlaySettings });
+
+	it("leaves a project saved before the model unchanged", () => {
+		const normalized = settings({ enabled: true });
+		expect(normalized.cartoonMode).toBeUndefined();
+		expect(normalized.cartoonMlBlend).toBeUndefined();
+	});
+
+	it("drops a mode and a blend that are already where they started", () => {
+		expect(settings({ cartoonMode: "shader" }).cartoonMode).toBeUndefined();
+		expect(settings({ cartoonMlBlend: 1 }).cartoonMlBlend).toBeUndefined();
+		expect(
+			settings({ cartoonMode: "nonsense" as unknown as "ml" }).cartoonMode,
+		).toBeUndefined();
+	});
+
+	it("clamps, keeps and round-trips what does something", () => {
+		const once = settings({ cartoonMode: "ml", cartoonMlBlend: 2 });
+		expect(once.cartoonMode).toBe("ml");
+		expect(once.cartoonMlBlend).toBeUndefined();
+		const partial = settings({ cartoonMode: "ml", cartoonMlBlend: 0.45 });
+		expect(partial.cartoonMlBlend).toBe(0.45);
+		expect(settings(partial)).toEqual(partial);
+	});
+});
+
+describe("getWebcamMlTextureSize", () => {
+	it("gives the model sides it can convolve", () => {
+		for (const [width, height] of [
+			[1280, 720],
+			[640, 480],
+			[1920, 1080],
+			[480, 640],
+		]) {
+			const texture = getWebcamMlTextureSize({ sourceWidth: width, sourceHeight: height })!;
+			expect(texture.width % 8).toBe(0);
+			expect(texture.height % 8).toBe(0);
+			expect(texture.width).toBeLessThanOrEqual(512);
+			expect(texture.height).toBeLessThanOrEqual(512);
+			expect(texture.width / texture.height).toBeCloseTo(width / height, 1);
+		}
+	});
+
+	it("measures the cropped part, not the whole frame", () => {
+		const cropped = getWebcamMlTextureSize({
+			sourceWidth: 1280,
+			sourceHeight: 720,
+			cropRegion: { x: 0.25, y: 0.25, width: 0.5, height: 0.5 },
+		})!;
+		const whole = getWebcamMlTextureSize({ sourceWidth: 1280, sourceHeight: 720 })!;
+		expect(cropped.height).toBeGreaterThan(whole.height);
+	});
+
+	it("refuses a source it cannot measure", () => {
+		expect(getWebcamMlTextureSize({ sourceWidth: 0, sourceHeight: 720 })).toBeNull();
 	});
 });

@@ -245,6 +245,16 @@
 		"webcamCartoonAmount": "Miktar",
 		"webcamCartoonOutlineWidth": "Çizgi kalınlığı",
 		"webcamCartoonOutlineThreshold": "Çizgi eşiği",
+		"webcamCartoonMode": "Mod",
+		"webcamCartoonModeShader": "Gölgelendirici",
+		"webcamCartoonModeModel": "Model",
+		"webcamCartoonModelNotDownloaded": "indirilmedi",
+		"webcamCartoonMlBlend": "Karışım",
+		"webcamCartoonModelLicense": "İndirmek, yazarın koşullarını kabul etmek anlamına gelir:",
+		"webcamCartoonModelFallback": "Model kamerayı çizemiyor, bu yüzden gölgelendirici çiziyor. {{error}}",
+		"webcamCartoonModelDownloading": "Çizgi film modeli indiriliyor",
+		"webcamCartoonModelDownload": "Modeli indir ({{size}} MB)",
+		"webcamCartoonModelDelete": "Modeli sil",
 		"webcamCartoonSkinTint": "Ten tonu"
 	},
 	"sections": {

@@ -111,6 +111,7 @@
 	"showInFolder": "Afficher dans le dossier",
 	"deleteRecording": "Supprimer l’enregistrement",
 	"deleteSourceFilesAction": "Supprimer…",
+	"deleteShortcut": "Suppr / D",
 	"selectRawFilesToDelete": "Sélectionner les fichiers bruts à supprimer",
 	"selectRecordings": "Sélectionner des enregistrements",
 	"confirmDeleteSourceFiles": "Déplacer les fichiers sources sélectionnés vers la corbeille ? Les projets qui les utilisent ne pourront plus les lire. Vous pouvez les restaurer depuis la corbeille à leur emplacement d’origine.",

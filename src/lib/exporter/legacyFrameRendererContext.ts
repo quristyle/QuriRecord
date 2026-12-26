@@ -28,6 +28,7 @@ import { ForwardFrameSource } from "./forwardFrameSource";
 import type { SourceRedactionCanvas } from "./sourceRedaction";
 import type { ExportDiagnosticCallbacks } from "./types";
 import type { WebcamFrameSource } from "./webcamFrameSource";
+import type { WebcamMlToonPass } from "./webcamMlToonPass";
 import type { WebcamToonPass } from "./webcamToonPass";
 
 export interface FrameRenderConfig extends Pick<ExportDiagnosticCallbacks, "onDiagnostic"> {
@@ -214,6 +215,7 @@ export interface LegacyFrameRendererContext {
 	layoutCache: LayoutCache | null;
 	webcamMotionBlur: WebcamMotionBlur;
 	webcamToonPass: WebcamToonPass | null;
+	webcamMlPass: WebcamMlToonPass | null;
 	webcamMotionTimeMs: number;
 	currentVideoTime: number;
 	springScale: SpringState;
@@ -261,8 +263,8 @@ export interface LegacyFrameRendererContext {
 	): Promise<void>;
 	updateLayout(): void;
 	updateAnimationState(timeMs: number, cursorTimeMs?: number): number;
-	compositeWithShadows(includeWebcam?: boolean): void;
-	drawWebcamOverlay(ctx: CanvasRenderingContext2D, width: number, height: number): void;
+	compositeWithShadows(includeWebcam?: boolean): Promise<void>;
+	drawWebcamOverlay(ctx: CanvasRenderingContext2D, width: number, height: number): Promise<void>;
 	closeWebcamDecodedFrame(): void;
 	getCanvas(): HTMLCanvasElement;
 	destroy(): void;

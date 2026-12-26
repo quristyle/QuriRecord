@@ -245,6 +245,16 @@
 		"webcamCartoonAmount": "Mức độ",
 		"webcamCartoonOutlineWidth": "Độ dày nét",
 		"webcamCartoonOutlineThreshold": "Ngưỡng nét",
+		"webcamCartoonMode": "Chế độ",
+		"webcamCartoonModeShader": "Shader",
+		"webcamCartoonModeModel": "Mô hình",
+		"webcamCartoonModelNotDownloaded": "chưa tải",
+		"webcamCartoonMlBlend": "Hòa trộn",
+		"webcamCartoonModelLicense": "Tải xuống nghĩa là bạn chấp nhận điều khoản của tác giả:",
+		"webcamCartoonModelFallback": "Mô hình không vẽ được camera nên shader vẽ thay. {{error}}",
+		"webcamCartoonModelDownloading": "Đang tải mô hình hoạt hình",
+		"webcamCartoonModelDownload": "Tải mô hình ({{size}} MB)",
+		"webcamCartoonModelDelete": "Xóa mô hình",
 		"webcamCartoonSkinTint": "Tông da"
 	},
 	"sections": {

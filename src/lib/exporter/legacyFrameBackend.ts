@@ -4,7 +4,10 @@ import {
 	DEFAULT_CURSOR_CONFIG,
 	PixiCursorOverlay,
 } from "@/components/video-editor/videoPlayback/cursorRenderer";
-import { isWebcamCartoonActive } from "@/components/video-editor/webcamCartoon";
+import {
+	isWebcamCartoonActive,
+	isWebcamMlCartoonActive,
+} from "@/components/video-editor/webcamCartoon";
 import { prepareExportCursorAssets } from "@/lib/exporter/exportCursorAssets";
 import { createVideoBlurFilters } from "@/lib/exporter/videoBlurFilters";
 import {
@@ -21,6 +24,7 @@ import {
 	summarizeRendererAttempts,
 	toErrorMessage,
 } from "./legacyFrameRendererContext";
+import { WebcamMlToonPass } from "./webcamMlToonPass";
 import { WebcamToonPass } from "./webcamToonPass";
 
 export async function createPixiApplication(
@@ -120,12 +124,21 @@ export async function initialize(
 		| "shadowCtx"
 		| "maskGraphics"
 		| "webcamToonPass"
+		| "webcamMlPass"
 	>,
 ): Promise<void> {
 	if (context.config.autoCaptionSettings?.enabled)
 		await ensureCaptionFontLoaded(context.config.autoCaptionSettings);
 	// The cartoon renderer is built here because a frame callback cannot await one.
-	if (context.config.webcam?.enabled && isWebcamCartoonActive(context.config.webcam)) {
+	if (context.config.webcam?.enabled && isWebcamMlCartoonActive(context.config.webcam)) {
+		// An export nobody is watching must not quietly change the camera's look,
+		// so a model that cannot run stops it here instead of writing the video.
+		const { pass, error } = await WebcamMlToonPass.create();
+		if (!pass) {
+			throw new Error(`The cartoon model could not be used for this export. ${error}`);
+		}
+		context.webcamMlPass = pass;
+	} else if (context.config.webcam?.enabled && isWebcamCartoonActive(context.config.webcam)) {
 		context.webcamToonPass = await WebcamToonPass.create();
 	}
 	const cursorOverlayEnabled = await prepareExportCursorAssets(context.config);

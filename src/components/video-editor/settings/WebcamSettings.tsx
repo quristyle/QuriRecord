@@ -20,11 +20,6 @@ import {
 	type WebcamShape,
 } from "../types";
 import {
-	isNeutralWebcamCartoon,
-	resolveWebcamCartoon,
-	WEBCAM_CARTOON_RANGE,
-} from "../webcamCartoon";
-import {
 	isNeutralWebcamColorGrade,
 	resolveWebcamColorGrade,
 	WEBCAM_COLOR_GRADE_RANGE,
@@ -38,6 +33,7 @@ import {
 } from "../webcamOverlay";
 import { SectionLabel } from "./SettingsSectionLabel";
 import { useSettingsTranslations } from "./useSettingsTranslations";
+import { WebcamCartoonSettings } from "./WebcamCartoonSettings";
 
 interface WebcamSettingsProps {
 	advanced: boolean;
@@ -178,7 +174,6 @@ export function WebcamSettings({
 	const webcamHeight = webcam?.height ?? webcam?.size ?? DEFAULT_WEBCAM_SIZE;
 	const webcamCrop = normalizeWebcamCropRegion(webcam?.cropRegion);
 	const colorGrade = resolveWebcamColorGrade(webcam);
-	const cartoon = resolveWebcamCartoon(webcam);
 
 	const updateWebcam = (patch: Partial<WebcamOverlaySettings>) => {
 		if (!webcam || !onWebcamChange) return;
@@ -529,65 +524,7 @@ export function WebcamSettings({
 						formatValue={(v) => `${v > 0 ? "+" : ""}${Math.round(v)}%`}
 					/>
 				</div>
-				<div className="flex flex-col gap-3">
-					<div className="flex items-center justify-between gap-3">
-						<SectionLabel>{tSettings("effects.webcamCartoon", "Cartoon")}</SectionLabel>
-						{isNeutralWebcamCartoon(webcam) ? null : (
-							<Button
-								variant="ghost"
-								size="sm"
-								className="text-xs text-muted"
-								type="button"
-								onClick={() =>
-									updateWebcam({
-										cartoonAmount: undefined,
-										cartoonOutlineWidth: undefined,
-										cartoonOutlineThreshold: undefined,
-										cartoonPalette: undefined,
-									})
-								}
-							>
-								{t("common.actions.reset", "Reset")}
-							</Button>
-						)}
-					</div>
-					<SliderControl
-						label={tSettings("effects.webcamCartoonAmount", "Amount")}
-						value={cartoon.cartoonAmount}
-						min={WEBCAM_CARTOON_RANGE.cartoonAmount.min}
-						max={WEBCAM_CARTOON_RANGE.cartoonAmount.max}
-						step={0.01}
-						onChange={(v) => updateWebcam({ cartoonAmount: v })}
-						formatValue={(v) => `${Math.round(v * 100)}%`}
-					/>
-					<SliderControl
-						label={tSettings("effects.webcamCartoonOutlineWidth", "Line width")}
-						value={cartoon.cartoonOutlineWidth}
-						min={WEBCAM_CARTOON_RANGE.cartoonOutlineWidth.min}
-						max={WEBCAM_CARTOON_RANGE.cartoonOutlineWidth.max}
-						step={0.01}
-						onChange={(v) => updateWebcam({ cartoonOutlineWidth: v })}
-						formatValue={(v) => `${Math.round(v * 100)}%`}
-					/>
-					<SliderControl
-						label={tSettings("effects.webcamCartoonOutlineThreshold", "Line threshold")}
-						value={cartoon.cartoonOutlineThreshold}
-						min={WEBCAM_CARTOON_RANGE.cartoonOutlineThreshold.min}
-						max={WEBCAM_CARTOON_RANGE.cartoonOutlineThreshold.max}
-						step={0.01}
-						onChange={(v) => updateWebcam({ cartoonOutlineThreshold: v })}
-						formatValue={(v) => `${Math.round(v * 100)}%`}
-					/>
-					<SliderControl
-						label={tSettings("effects.webcamCartoonSkinTint", "Skin tint")}
-						value={cartoon.cartoonPalette}
-						min={WEBCAM_CARTOON_RANGE.cartoonPalette.min}
-						max={WEBCAM_CARTOON_RANGE.cartoonPalette.max}
-						step={0.01}
-						onChange={(v) => updateWebcam({ cartoonPalette: v })}
-						formatValue={(v) => `${Math.round(v * 100)}%`}
-					/>
-				</div>
+				<WebcamCartoonSettings webcam={webcam} updateWebcam={updateWebcam} />
 				{advanced && (
 					<SliderControl
 						label={tSettings("effects.webcamMargin", "Margin")}

@@ -1,6 +1,7 @@
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getWebcamShadowFilter } from "@/lib/exporter/shadowProfile";
+import { getWebcamMlTextureSize, WebcamMlToonPass } from "@/lib/exporter/webcamMlToonPass";
 import { getWebcamToonTextureSize, WebcamToonPass } from "@/lib/exporter/webcamToonPass";
 import { getWebcamGlassRimPath, getWebcamGlassRimWidth } from "../glassRim";
 import {
@@ -9,7 +10,7 @@ import {
 	DEFAULT_WEBCAM_SHADOW,
 	DEFAULT_WEBCAM_SIZE,
 } from "../types";
-import { planWebcamImage } from "../webcamCartoon";
+import { isWebcamMlCartoonActive, planWebcamImage } from "../webcamCartoon";
 import { getWebcamEdgeFeatherPixels } from "../webcamEdgeFeather";
 import {
 	getCropMatchedWebcamHeightPercent,
@@ -73,6 +74,10 @@ export function usePlaybackWebcamLayout(input: usePlaybackWebcamLayoutInput) {
 	// A shader cannot touch a <video>, so the cartoon needs its own renderer. It
 	// arrives asynchronously; the flag redraws a paused preview once it is there.
 	const [webcamToonPassReady, setWebcamToonPassReady] = useState(false);
+	const webcamMlPassRef = useRef<WebcamMlToonPass | null>(null);
+	const [webcamMlPassReady, setWebcamMlPassReady] = useState(false);
+	// A paused preview has no frame loop to pick up a model frame that lands late.
+	const redrawRef = useRef<(() => void) | null>(null);
 
 	const webcamEnabled = webcam?.enabled ?? false;
 	const webcamShape = webcam?.shape ?? "squircle";
@@ -102,17 +107,41 @@ export function usePlaybackWebcamLayout(input: usePlaybackWebcamLayoutInput) {
 
 	const webcamMirror = webcam?.mirror ?? false;
 
+	const webcamMlRequested = isWebcamMlCartoonActive(webcam);
 	const webcamImage = useMemo(
 		() => ({
-			plan: planWebcamImage(webcam),
-			// What the plain <video> wears while the toon pass is not drawing it.
-			colorFilter: planWebcamImage(webcam, { shader: false }).colorFilter,
+			plan: planWebcamImage(webcam, { ml: webcamMlPassReady }),
+			// What the plain <video> wears while no cartoon is drawing it.
+			colorFilter: planWebcamImage(webcam, { shader: false, ml: false }).colorFilter,
 		}),
-		[webcam],
+		[webcam, webcamMlPassReady],
 	);
 	const webcamImagePlan = webcamImage.plan;
 	const webcamColorFilter = webcamImage.colorFilter;
 	const webcamCartooned = webcamImagePlan.toon !== null;
+
+	useEffect(() => {
+		if (!webcamMlRequested) return;
+		let cancelled = false;
+		void WebcamMlToonPass.create().then(({ pass }) => {
+			if (!pass) return;
+			if (cancelled) {
+				pass.destroy();
+				return;
+			}
+			pass.onFrame = () => {
+				if (!isPlayingRef.current) redrawRef.current?.();
+			};
+			webcamMlPassRef.current = pass;
+			setWebcamMlPassReady(true);
+		});
+		return () => {
+			cancelled = true;
+			webcamMlPassRef.current?.destroy();
+			webcamMlPassRef.current = null;
+			setWebcamMlPassReady(false);
+		};
+	}, [webcamMlRequested, isPlayingRef]);
 
 	useEffect(() => {
 		if (!webcamCartooned) return;
@@ -275,8 +304,37 @@ export function usePlaybackWebcamLayout(input: usePlaybackWebcamLayoutInput) {
 				overlay.clientWidth,
 			);
 			const toonPass = webcamToonPassReady ? webcamToonPassRef.current : null;
+			const mlPass = webcamMlPassReady ? webcamMlPassRef.current : null;
 			const cartoonCamera = (source: HTMLVideoElement, outputResolution: number) => {
 				const plan = webcamImagePlan;
+				if (plan.ml !== null) {
+					if (!mlPass) return null;
+					const texture = getWebcamMlTextureSize({
+						sourceWidth: source.videoWidth,
+						sourceHeight: source.videoHeight,
+						cropRegion: webcamCropRegion,
+					});
+					if (!texture) return null;
+					// Never waits: a frame staged while the model is busy is dropped and
+					// the last one it finished keeps being drawn in its place.
+					const canvas = mlPass.render({
+						source,
+						sourceWidth: source.videoWidth,
+						sourceHeight: source.videoHeight,
+						texture,
+						blend: plan.ml.blend,
+						requestKey: `${webcamVideoPath}|${source.currentTime}|${plan.ml.blend}`,
+					});
+					if (!canvas) return null;
+					return {
+						source: canvas as CanvasImageSource,
+						sourceWidth: canvas.width,
+						sourceHeight: canvas.height,
+						// The model leaves no grade of its own, so this one lands once here.
+						colorFilter: plan.colorFilter,
+						cartooned: true,
+					};
+				}
 				if (plan.toon === null || !toonPass) return null;
 				const texture = getWebcamToonTextureSize({
 					sourceWidth: source.videoWidth,
@@ -400,6 +458,7 @@ export function usePlaybackWebcamLayout(input: usePlaybackWebcamLayoutInput) {
 			webcamColorFilter,
 			webcamImagePlan,
 			webcamToonPassReady,
+			webcamMlPassReady,
 			webcamBubbleRef,
 			webcamBlurCanvasRef,
 			webcamBubbleInnerRef,
@@ -424,6 +483,11 @@ export function usePlaybackWebcamLayout(input: usePlaybackWebcamLayoutInput) {
 			applyWebcamBubbleLayout(animationStateRef.current.appliedScale || 1);
 		}
 	}, [isPlaying, webcamMotionBlurRef, applyWebcamBubbleLayout, animationStateRef]);
+
+	useEffect(() => {
+		redrawRef.current = () =>
+			applyWebcamBubbleLayout(animationStateRef.current.appliedScale || 1);
+	}, [applyWebcamBubbleLayout, animationStateRef]);
 	return {
 		webcamEnabled,
 		webcamMargin,

@@ -15,6 +15,7 @@ import { registerRecordingHandlers } from "./register/recording";
 import { registerSettingsHandlers } from "./register/settings";
 import { registerSourceHandlers } from "./register/sources";
 import { registerVisionMaskHandlers } from "./register/visionMasks";
+import { registerWebcamCartoonHandlers } from "./register/webcamCartoon";
 import {
 	selectedSource,
 	setNativeScreenRecordingActive,
@@ -85,5 +86,6 @@ export function registerIpcHandlers(
 	registerPreviewProxyHandlers();
 	registerProjectHandlers(cancelPendingEditorHide);
 	registerSettingsHandlers();
+	registerWebcamCartoonHandlers();
 	return { openProjectDashboard };
 }

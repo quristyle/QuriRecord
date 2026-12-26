@@ -191,6 +191,7 @@ export function DashboardToolbar({
 	return (
 		<>
 			<header
+				data-window-drag
 				className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 px-7 pt-6 pb-5 lg:px-10"
 				style={{ WebkitAppRegion: "drag" } as CSSProperties}
 			>

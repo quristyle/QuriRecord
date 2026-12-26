@@ -38,6 +38,11 @@ release-*/
 *.kiro/
 # npx electron-builder --mac --win
 .tmp/
+
+# Model weights. AnimeGANv3's licence grants use, not redistribution, and this
+# repository is public: the cartoon model is downloaded into userData instead.
+*.onnx
+models/
 .history/
 *.tsbuildinfo
 vite.config.js

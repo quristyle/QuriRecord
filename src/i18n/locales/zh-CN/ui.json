@@ -111,6 +111,7 @@
 	"showInFolder": "在文件夹中显示",
 	"deleteRecording": "删除录制",
 	"deleteSourceFilesAction": "删除…",
+	"deleteShortcut": "Del / D",
 	"selectRawFilesToDelete": "选择要删除的原始文件",
 	"selectRecordings": "选择录制",
 	"confirmDeleteSourceFiles": "将所选源文件移至废纸篓？使用这些文件的项目将无法再播放它们。你可以从废纸篓将文件恢复到原始位置。",

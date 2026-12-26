@@ -33,6 +33,7 @@ export function destroy(
 		| "cancelPendingMedia"
 		| "webcamMotionBlur"
 		| "webcamToonPass"
+		| "webcamMlPass"
 		| "videoSprite"
 		| "videoTextureSource"
 		| "backgroundSprite"
@@ -70,6 +71,8 @@ export function destroy(
 	context.webcamMotionBlur.destroy();
 	context.webcamToonPass?.destroy();
 	context.webcamToonPass = null;
+	context.webcamMlPass?.destroy();
+	context.webcamMlPass = null;
 	if (context.videoSprite) {
 		const videoTexture = context.videoSprite.texture;
 		context.videoSprite.destroy({ texture: false, textureSource: false });

@@ -111,6 +111,7 @@
 	"showInFolder": "Hiện trong thư mục",
 	"deleteRecording": "Xóa bản ghi",
 	"deleteSourceFilesAction": "Xóa…",
+	"deleteShortcut": "Del / D",
 	"selectRawFilesToDelete": "Chọn tệp gốc cần xóa",
 	"selectRecordings": "Chọn bản ghi",
 	"confirmDeleteSourceFiles": "Chuyển các tệp nguồn đã chọn vào thùng rác? Các dự án dùng những tệp này sẽ không phát được chúng. Bạn có thể khôi phục tệp từ thùng rác về vị trí cũ.",

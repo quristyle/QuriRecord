@@ -1,9 +1,9 @@
-import { Dropdown } from "@heroui/react";
+import { Checkbox, Dropdown } from "@heroui/react";
 import { Globe } from "@/components/ui/icons";
 import { motion, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SlidingDropdownMenu } from "@/components/ui/dropdown-menu";
+import { DropdownMenuShortcut, SlidingDropdownMenu } from "@/components/ui/dropdown-menu";
 import { Check, DotsThree, FolderSimple, Plus } from "@/components/ui/icons";
 import {
 	isContextMenuKey,
@@ -14,6 +14,12 @@ import type { VirtualGridItemProps } from "@/components/ui/virtual-grid";
 import { useI18n as useUiLocale } from "@/contexts/I18nContext";
 import { uiEntrance } from "@/lib/uiSpring";
 import type { ProjectLibraryEntry } from "../ProjectBrowserDialog";
+import {
+	hasSelectionModifier,
+	type SelectionModifiers,
+	selectionModifiers,
+} from "./librarySelection";
+import { useMenuDeleteKey } from "./librarySelectionKeys";
 import { ProjectFolderChips } from "./ProjectFolderChips";
 import { ProjectPreviewGlass } from "./ProjectPreviewGlass";
 import { ProjectThumbnail } from "./ProjectThumbnail";
@@ -28,7 +34,7 @@ type Props = Pick<
 	| "busy"
 	| "selecting"
 	| "selected"
-	| "toggleSelected"
+	| "selectCard"
 	| "openEntry"
 	| "run"
 	| "onRenameProject"
@@ -55,7 +61,7 @@ export function ProjectCard({
 	busy,
 	selecting,
 	selected,
-	toggleSelected,
+	selectCard,
 	openEntry,
 	run,
 	onRenameProject,
@@ -83,6 +89,21 @@ export function ProjectCard({
 	const primaryActionRef = useRef<HTMLButtonElement>(null);
 	const optionsRef = useRef<HTMLButtonElement>(null);
 	const contextMenu = useContextDropdown();
+	const isSelected = selected.includes(entry.path);
+	const deleteLabel = webUrl
+		? uiText("ui.deleteRecording")
+		: entry.rawSource
+			? uiText("ui.deleteSourceFilesAction")
+			: uiText("ui.deleteProject");
+	useMenuDeleteKey({
+		open: contextMenu.dropdownProps.isOpen,
+		onDelete: busy ? undefined : onDelete,
+		onClose: () => contextMenu.dropdownProps.onOpenChange(false),
+	});
+	// The checkbox reports a boolean, so the click's modifiers are read beside it.
+	const pickModifiers = useRef<SelectionModifiers>({});
+	const pick = (event: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }) =>
+		selectCard(entry.path, selectionModifiers(event));
 	const rename = () => {
 		if (renaming.current) return;
 		renaming.current = true;
@@ -143,13 +164,13 @@ export function ProjectCard({
 				onBlur={() => setHovering(false)}
 				onClick={(event) => {
 					if (Date.now() < suppressClickUntil.current) return;
-					if (selecting) {
-						toggleSelected(entry.path);
+					if (selecting || hasSelectionModifier(selectionModifiers(event))) {
+						pick(event);
 						return;
 					}
 					openEntry(entry, event.detail > 0 && !webUrl ? event.currentTarget : undefined);
 				}}
-				aria-pressed={selecting ? selected.includes(entry.path) : undefined}
+				aria-pressed={selecting ? isSelected : undefined}
 				className={`project-preview-glass relative block h-auto w-full min-w-0 p-0 transition-none focus-visible:ring-2 focus-visible:ring-accent ${dragging ? "opacity-50" : ""}`}
 			>
 				<div
@@ -204,15 +225,34 @@ export function ProjectCard({
 							</div>
 						</div>
 					)}
-					{selecting && (
-						<span
-							className={`absolute right-2 top-2 z-10 flex size-5 items-center justify-center ${selected.includes(entry.path) ? "bg-accent text-white" : "bg-background/90"}`}
-						>
-							{selected.includes(entry.path) && <Check className="size-3.5" />}
-						</span>
-					)}
 				</div>
 			</Button>
+			{!webUrl && (
+				// A sibling of the card button, not a child: a checkbox cannot nest in one.
+				<span
+					data-project-reveal={selecting || isSelected ? undefined : true}
+					className="absolute start-2 top-2 z-20"
+					onPointerDownCapture={(event) => {
+						pickModifiers.current = selectionModifiers(event);
+					}}
+					onKeyDownCapture={() => {
+						pickModifiers.current = {};
+					}}
+				>
+					<Checkbox
+						aria-label={uiText("ui.selectNamed", undefined, { name: entry.name })}
+						isSelected={isSelected}
+						isDisabled={busy}
+						onChange={() => selectCard(entry.path, pickModifiers.current)}
+					>
+						<Checkbox.Content>
+							<Checkbox.Control className="size-5 border-foreground/20 bg-background/90 shadow-sm">
+								<Checkbox.Indicator />
+							</Checkbox.Control>
+						</Checkbox.Content>
+					</Checkbox>
+				</span>
+			)}
 			<div className="relative flex min-w-0 items-start justify-between gap-3 pt-3">
 				<div data-project-caption className="min-w-0 flex-1">
 					{editing ? (
@@ -253,9 +293,11 @@ export function ProjectCard({
 									? uiText("ui.selectNamed", undefined, { name: entry.name })
 									: uiText("ui.openNamed", undefined, { name: entry.name })
 							}
-							aria-pressed={selecting ? selected.includes(entry.path) : undefined}
-							onClick={() =>
-								selecting ? toggleSelected(entry.path) : openEntry(entry)
+							aria-pressed={selecting ? isSelected : undefined}
+							onClick={(event) =>
+								selecting || hasSelectionModifier(selectionModifiers(event))
+									? pick(event)
+									: openEntry(entry)
 							}
 							title={entry.name}
 							className={`block w-full text-sm font-medium leading-5 text-foreground disabled:opacity-50 ${centerTitle ? "px-8 text-center" : "pr-9 text-left"}`}
@@ -430,15 +472,16 @@ export function ProjectCard({
 								<Dropdown.Item
 									id="delete"
 									variant="danger"
-									className="text-danger"
+									className="flex items-center justify-between gap-4 text-danger"
 									isDisabled={busy}
+									textValue={deleteLabel}
+									aria-keyshortcuts="Delete D"
 									onAction={onDelete}
 								>
-									{webUrl
-										? uiText("ui.deleteRecording")
-										: entry.rawSource
-											? uiText("ui.deleteSourceFilesAction")
-											: uiText("ui.deleteProject")}
+									<span>{deleteLabel}</span>
+									<DropdownMenuShortcut>
+										{uiText("ui.deleteShortcut")}
+									</DropdownMenuShortcut>
 								</Dropdown.Item>
 							)}
 						</SlidingDropdownMenu>

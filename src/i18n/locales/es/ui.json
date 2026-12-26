@@ -111,6 +111,7 @@
 	"showInFolder": "Mostrar en carpeta",
 	"deleteRecording": "Eliminar grabación",
 	"deleteSourceFilesAction": "Eliminar…",
+	"deleteShortcut": "Supr / D",
 	"selectRawFilesToDelete": "Seleccionar archivos originales para eliminar",
 	"selectRecordings": "Seleccionar grabaciones",
 	"confirmDeleteSourceFiles": "¿Mover los archivos originales seleccionados a la papelera? Los proyectos que los utilicen ya no podrán reproducirlos. Puedes restaurarlos desde la papelera a su ubicación original.",

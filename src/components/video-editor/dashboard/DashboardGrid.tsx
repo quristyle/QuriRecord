@@ -9,6 +9,7 @@ import { useScrollFade } from "../settings/useScrollFade";
 import { DashboardSettings } from "./DashboardSettings";
 import { LibrarySkeleton } from "./LibrarySkeleton";
 import { libraryGridClassName } from "./libraryView";
+import { useLibrarySelectionKeys } from "./librarySelectionKeys";
 import { ProjectCard } from "./ProjectCard";
 import { RawPreview } from "./RawRecordings";
 import { RecordNewButton } from "./RecordNewButton";
@@ -42,7 +43,8 @@ export function DashboardGrid({
 	visible,
 	busy,
 	selecting,
-	toggleSelected,
+	selectCard,
+	clearSelection,
 	onRenameProject,
 	folders,
 	save,
@@ -79,7 +81,8 @@ export function DashboardGrid({
 	| "visible"
 	| "busy"
 	| "selecting"
-	| "toggleSelected"
+	| "selectCard"
+	| "clearSelection"
 	| "onRenameProject"
 	| "folders"
 	| "save"
@@ -109,11 +112,26 @@ export function DashboardGrid({
 		!showLibrarySkeleton &&
 		!visible.length &&
 		!(isRaw ? rawError : error || libraryError);
+	const selectionLive = section !== "settings" && (selecting || selected.length > 0);
+	useLibrarySelectionKeys({
+		scopeRef: scrollRef,
+		enabled: selectionLive && !busy,
+		paths: selected,
+		onDelete: (paths) => void deleteEntries(paths),
+		onClear: clearSelection,
+	});
 	return (
 		<>
 			<main
 				ref={scrollRef}
 				data-scroll-shadow-mode={section === "settings" ? undefined : scrollFade}
+				onPointerDown={(event) => {
+					// A press on the bare grid — padding or the gap between cards — drops
+					// the selection the way a photo library does.
+					if (!selectionLive || !(event.target instanceof Element)) return;
+					if (event.target.closest("li, button, a, input, [role='dialog']")) return;
+					clearSelection();
+				}}
 				className={
 					section === "settings"
 						? "dashboard-settings-page flex min-h-0 flex-1 flex-col overflow-hidden px-7 lg:px-10"
@@ -218,7 +236,7 @@ export function DashboardGrid({
 										busy,
 										selecting,
 										selected,
-										toggleSelected,
+										selectCard,
 										openEntry,
 										run,
 										onRenameProject,

@@ -133,6 +133,24 @@
 	[role="switch"] {
 		-webkit-app-region: no-drag;
 	}
+	/* Chromium builds the window's drag region from layout boxes alone: it
+	   ignores overflow clipping, and subtracts every no-drag box wherever that
+	   box lies. A control scrolled out of sight under the title bar still sits
+	   on the bar in layout, so it would punch a hole the user cannot see.
+	   Nothing in the window body is ever drawn over the chrome, so nothing
+	   there has to refuse the drag; the overlays that can cover the bar are
+	   portalled outside the body and keep the rule above.
+	   `initial`, not `none`: Chromium reads the `none` keyword as no-drag and
+	   still emits the box, while only the initial value claims nothing. */
+	[data-window-body] :is(button, input, textarea, select),
+	[data-window-body] :is([role="button"], [role="slider"], [role="switch"]) {
+		-webkit-app-region: initial;
+	}
+	/* A drag region inside the body still has to let its own controls through. */
+	[data-window-drag] :is(button, input, textarea, select),
+	[data-window-drag] :is([role="button"], [role="slider"], [role="switch"]) {
+		-webkit-app-region: no-drag;
+	}
 }
 
 @layer utilities {

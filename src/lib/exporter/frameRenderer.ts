@@ -66,6 +66,7 @@ import {
 	syncWebcamFrame as syncWebcamFrameOperation,
 } from "./legacyFrameWebcamMedia";
 import { SourceRedactionCanvas } from "./sourceRedaction";
+import type { WebcamMlToonPass } from "./webcamMlToonPass";
 import type { WebcamToonPass } from "./webcamToonPass";
 
 export class FrameRenderer {
@@ -143,6 +144,8 @@ export class FrameRenderer {
 	protected webcamMotionBlur = new WebcamMotionBlur();
 
 	protected webcamToonPass: WebcamToonPass | null = null;
+
+	protected webcamMlPass: WebcamMlToonPass | null = null;
 
 	protected webcamMotionTimeMs = 0;
 
@@ -290,7 +293,7 @@ export class FrameRenderer {
 		return updateAnimationStateOperation(this.context, timeMs, cursorTimeMs);
 	}
 
-	protected compositeWithShadows(includeWebcam = true): void {
+	protected compositeWithShadows(includeWebcam = true): Promise<void> {
 		if (this.config.backgroundBlur > 0) {
 			this.backgroundBlurCanvas ??= document.createElement("canvas");
 		}
@@ -305,7 +308,7 @@ export class FrameRenderer {
 		ctx: CanvasRenderingContext2D,
 		width: number,
 		height: number,
-	): void {
+	): Promise<void> {
 		return drawWebcamOverlayOperation(this.context, ctx, width, height);
 	}
 

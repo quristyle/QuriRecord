@@ -57,6 +57,8 @@ export function destroyFrameRenderer(context: FrameRenderContext): void {
 	context.webcam.webcamMotionBlur.destroy();
 	context.webcam.webcamToonPass?.destroy();
 	context.webcam.webcamToonPass = null;
+	context.webcam.webcamMlPass?.destroy();
+	context.webcam.webcamMlPass = null;
 	context.scene.webcamRootContainer = null;
 	context.scene.webcamContainer = null;
 	context.scene.videoSprite = null;

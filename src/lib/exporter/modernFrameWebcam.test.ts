@@ -402,7 +402,7 @@ describe("ModernFrameRenderer webcam export fallback", () => {
 		expect(renderer.webcam.webcamSprite).toBeTruthy();
 	});
 
-	it("hides the overlay inside an authored hide span, on the frame's source time", () => {
+	it("hides the overlay inside an authored hide span, on the frame's source time", async () => {
 		const renderer = createRenderer();
 		renderer.config.webcam = {
 			...DEFAULT_WEBCAM_OVERLAY,
@@ -445,7 +445,7 @@ describe("ModernFrameRenderer webcam export fallback", () => {
 		expect(renderer.scene.webcamRootContainer.visible).toBe(true);
 	});
 
-	it("keeps the webcam live when the media element time is current but lastSyncedWebcamTime is stale", () => {
+	it("keeps the webcam live when the media element time is current but lastSyncedWebcamTime is stale", async () => {
 		const renderer = createRenderer();
 		renderer.config.webcam = {
 			...DEFAULT_WEBCAM_OVERLAY,
@@ -482,13 +482,13 @@ describe("ModernFrameRenderer webcam export fallback", () => {
 			appliedScale: 1,
 		};
 
-		renderer.webcam.updateWebcamOverlay();
+		await renderer.webcam.updateWebcamOverlay();
 
 		expect(renderer.scene.webcamRootContainer.visible).toBe(true);
 		expect(renderer.webcam.webcamSprite).toBeTruthy();
 	});
 
-	it("snapshots media-element webcam frames into the cache before rendering", () => {
+	it("snapshots media-element webcam frames into the cache before rendering", async () => {
 		const renderer = createRenderer();
 		renderer.config.webcam = {
 			...DEFAULT_WEBCAM_OVERLAY,
@@ -540,7 +540,7 @@ describe("ModernFrameRenderer webcam export fallback", () => {
 		}
 	});
 
-	it("renders decoder-backed webcam frames directly for the default crop region", () => {
+	it("renders decoder-backed webcam frames directly for the default crop region", async () => {
 		const renderer = createRenderer();
 		renderer.config.webcam = {
 			...DEFAULT_WEBCAM_OVERLAY,
@@ -572,7 +572,7 @@ describe("ModernFrameRenderer webcam export fallback", () => {
 			});
 		}
 	});
-	it("keeps a cropped camera without an explicit shape square in modern export", () => {
+	it("keeps a cropped camera without an explicit shape square in modern export", async () => {
 		const renderer = createRenderer();
 		renderer.config.webcam = {
 			...DEFAULT_WEBCAM_OVERLAY,
@@ -608,7 +608,7 @@ describe("ModernFrameRenderer webcam export fallback", () => {
 		renderer.webcamShadowLayers = [];
 		renderer.motion.animationState = { appliedScale: 1 };
 		const render = vi.spyOn(renderer.webcam.webcamMotionBlur, "render").mockReturnValue(null);
-		renderer.webcam.updateWebcamOverlay();
+		await renderer.webcam.updateWebcamOverlay();
 		expect(render).toHaveBeenCalledWith(
 			expect.objectContaining({
 				shape: "squircle",
@@ -616,7 +616,7 @@ describe("ModernFrameRenderer webcam export fallback", () => {
 			}),
 		);
 	});
-	it("keeps a resizing blur canvas texture dynamic across export frames", () => {
+	it("keeps a resizing blur canvas texture dynamic across export frames", async () => {
 		const renderer = createRenderer();
 		renderer.config.webcam = { ...DEFAULT_WEBCAM_OVERLAY, enabled: true };
 		renderer.currentVideoTime = 0;
@@ -644,13 +644,13 @@ describe("ModernFrameRenderer webcam export fallback", () => {
 			x: 0,
 			y: 0,
 		});
-		renderer.webcam.updateWebcamOverlay();
+		await renderer.webcam.updateWebcamOverlay();
 		const sprite = renderer.webcam.webcamBlurSprite;
 		expect(sprite).toBeTruthy();
 		expect(sprite?.texture.dynamic).toBe(true);
 		canvas.width = 160;
 		canvas.height = 120;
-		renderer.webcam.updateWebcamOverlay();
+		await renderer.webcam.updateWebcamOverlay();
 		expect(renderer.webcam.webcamBlurSprite).toBe(sprite);
 		expect(sprite?.texture.source.update).toHaveBeenCalledOnce();
 	});

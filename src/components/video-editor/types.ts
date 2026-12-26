@@ -300,6 +300,10 @@ export interface WebcamOverlaySettings {
 	cartoonOutlineWidth?: number;
 	cartoonOutlineThreshold?: number;
 	cartoonPalette?: number;
+	/** Absent means the shader, so projects saved before the model load unchanged. */
+	cartoonMode?: "shader" | "ml";
+	/** How far the model's frame replaces the camera; absent means entirely. */
+	cartoonMlBlend?: number;
 	enabled: boolean;
 	sourcePath: string | null;
 	timeOffsetMs: number;

@@ -92,6 +92,7 @@ export function Dashboard(props: DashboardProps) {
 							</AppFrameHeader>
 							<div
 								data-home-content
+								data-window-body
 								className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
 							>
 								{model.section !== "settings" && (

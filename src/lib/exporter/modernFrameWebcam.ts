@@ -3,6 +3,7 @@ import { DEFAULT_WEBCAM_ROUNDNESS, DEFAULT_WEBCAM_SIZE } from "@/components/vide
 import { isWebcamVisibleAtSourceTime } from "@/components/video-editor/videoPlayback/webcamSync";
 import {
 	isWebcamCartoonActive,
+	isWebcamMlCartoonActive,
 	planWebcamImage,
 	type WebcamImagePlan,
 } from "@/components/video-editor/webcamCartoon";
@@ -24,6 +25,7 @@ import type {
 	WebcamRenderSource,
 } from "./modernFrameTypes";
 import { applyCoverLayoutToSprite, areNearlyEqual } from "./modernFrameUtils";
+import { getWebcamMlTextureSize, WebcamMlToonPass } from "./webcamMlToonPass";
 import { getWebcamToonTextureSize, WebcamToonPass } from "./webcamToonPass";
 
 /** Owns webcam resources for one export renderer. */
@@ -55,9 +57,21 @@ export class FrameWebcam {
 
 	webcamToonPass: WebcamToonPass | null = null;
 
+	webcamMlPass: WebcamMlToonPass | null = null;
+
 	/** The cartoon renderer is built here because a frame callback cannot await one. */
 	async initialize(): Promise<void> {
 		if (!this.context.config.webcam?.enabled) return;
+		if (isWebcamMlCartoonActive(this.context.config.webcam)) {
+			// An export nobody is watching must not quietly change the camera's look,
+			// so a model that cannot run stops it here instead of writing the video.
+			const { pass, error } = await WebcamMlToonPass.create();
+			if (!pass) {
+				throw new Error(`The cartoon model could not be used for this export. ${error}`);
+			}
+			this.webcamMlPass = pass;
+			return;
+		}
 		if (!isWebcamCartoonActive(this.context.config.webcam)) return;
 		this.webcamToonPass = await WebcamToonPass.create();
 	}
@@ -105,11 +119,34 @@ export class FrameWebcam {
 	}
 
 	/** The camera drawn through the cartoon filter, or null when it is not running. */
-	private renderCartoonedWebcam(
+	private async renderCartoonedWebcam(
 		plan: WebcamImagePlan,
 		webcamSource: WebcamRenderSource,
 		displayShortSide: number,
 	) {
+		if (plan.ml !== null && this.webcamMlPass) {
+			// The source this path receives has the crop already applied.
+			const texture = getWebcamMlTextureSize({
+				sourceWidth: webcamSource.width,
+				sourceHeight: webcamSource.height,
+			});
+			if (!texture) return null;
+			// Awaited, not dropped: the frame written has to be the frame the model saw.
+			const canvas = await this.webcamMlPass.renderAwaited({
+				source: webcamSource.source,
+				sourceWidth: webcamSource.width,
+				sourceHeight: webcamSource.height,
+				texture,
+				blend: plan.ml.blend,
+			});
+			return {
+				source: canvas as CanvasImageSource,
+				sourceWidth: canvas.width,
+				sourceHeight: canvas.height,
+				// The model leaves no grade of its own, so this one lands once here.
+				colorFilter: plan.colorFilter,
+			};
+		}
 		if (plan.toon === null || !this.webcamToonPass) return null;
 		// The source this path receives has the crop already applied.
 		const texture = getWebcamToonTextureSize({
@@ -194,10 +231,10 @@ export class FrameWebcam {
 		this.webcamLayoutCache = { ...nextLayout };
 	}
 
-	updateWebcamOverlay(
+	async updateWebcamOverlay(
 		referenceTimeSeconds = this.context.currentVideoTime,
 		frameTimeMs = referenceTimeSeconds * 1000,
-	): void {
+	): Promise<void> {
 		const webcam = this.context.config.webcam;
 		const webcamShape = webcam?.shape ?? "squircle";
 		if (
@@ -327,18 +364,21 @@ export class FrameWebcam {
 			mirror: webcam.mirror,
 		};
 
-		// The cartoon repeats the grade on its own samples, so the plan hands the
-		// camera to one of the two and never to both.
-		const imagePlan = planWebcamImage(webcam, { shader: this.webcamToonPass !== null });
-		const camera = this.renderCartoonedWebcam(
+		// The shader repeats the grade on its own samples and the model carries none,
+		// so the plan hands the camera to exactly one of the three and grades it once.
+		const imagePlan = planWebcamImage(webcam, {
+			shader: this.webcamToonPass !== null,
+			ml: this.webcamMlPass !== null,
+		});
+		const camera = (await this.renderCartoonedWebcam(
 			imagePlan,
 			renderableWebcamSource,
 			Math.min(dimensions.width, dimensions.height),
-		) ?? {
+		)) ?? {
 			source: renderableWebcamSource.source,
 			sourceWidth: renderableWebcamSource.width,
 			sourceHeight: renderableWebcamSource.height,
-			colorFilter: planWebcamImage(webcam, { shader: false }).colorFilter,
+			colorFilter: planWebcamImage(webcam, { shader: false, ml: false }).colorFilter,
 		};
 
 		// Composite the clipped image before applying its shadow. A separate black

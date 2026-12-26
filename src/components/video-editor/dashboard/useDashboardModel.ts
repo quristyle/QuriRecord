@@ -6,6 +6,11 @@ import type { SettingsSection } from "../SettingsSections";
 import { animateProjectOpen } from "./animateProjectOpen";
 import { deleteLibraryProjectsWithMedia } from "./deleteLibraryProjects";
 import {
+	pruneLibrarySelection,
+	selectLibraryItem,
+	type SelectionModifiers,
+} from "./librarySelection";
+import {
 	compareLibraryEntries,
 	defaultLibrarySortDirection,
 	type LibrarySort,
@@ -46,10 +51,7 @@ export function useDashboardModel({
 		preservedSourceCount: 0,
 	});
 	const [selected, setSelected] = useState<string[]>([]);
-	const toggleSelected = (path: string) =>
-		setSelected((prev) =>
-			prev.includes(path) ? prev.filter((p) => p !== path) : [...prev, path],
-		);
+	const [selectionAnchor, setSelectionAnchor] = useState<string | null>(null);
 	const { folders, save } = useProjectFolders();
 	const addToFolder = (path: string, id: string) => {
 		if (busy || !entries.some((entry) => entry.path === path)) return;
@@ -94,6 +96,7 @@ export function useDashboardModel({
 		setQuery("");
 		setSelecting(false);
 		setSelected([]);
+		setSelectionAnchor(null);
 		setCleanupOpen(false);
 		setPendingDelete([]);
 	}, [open, initialSection]);
@@ -106,6 +109,7 @@ export function useDashboardModel({
 		setQuery("");
 		setSelecting(false);
 		setSelected([]);
+		setSelectionAnchor(null);
 		setCleanupOpen(false);
 		setPendingDelete([]);
 	};
@@ -178,15 +182,34 @@ export function useDashboardModel({
 			setBusy(false);
 		}
 	};
+	const visibleOrder = useMemo(() => visible.map((entry) => entry.path), [visible]);
 	// Selections always describe the visible result set, never hidden matches.
 	useEffect(() => {
-		const paths = new Set(visible.map((entry) => entry.path));
-		setSelected((previous) =>
-			previous.some((path) => !paths.has(path))
-				? previous.filter((path) => paths.has(path))
-				: previous,
+		setSelected(
+			(previous) =>
+				pruneLibrarySelection({ paths: previous, anchor: null }, visibleOrder).paths,
 		);
-	}, [visible]);
+		setSelectionAnchor((previous) =>
+			previous && visibleOrder.includes(previous) ? previous : null,
+		);
+	}, [visibleOrder]);
+	/** A card click, with or without shift and ctrl. Picking anything opens selection mode. */
+	const selectCard = (path: string, modifiers: SelectionModifiers = {}) => {
+		const next = selectLibraryItem(
+			{ paths: selected, anchor: selectionAnchor },
+			visibleOrder,
+			path,
+			modifiers,
+		);
+		setSelected(next.paths);
+		setSelectionAnchor(next.anchor);
+		setSelecting(true);
+	};
+	const clearSelection = () => {
+		setSelected([]);
+		setSelectionAnchor(null);
+		setSelecting(false);
+	};
 	const reviewDeletion = async (paths: string[]) => {
 		const counts = { sourceCount: 0, preservedSourceCount: 0 };
 		for (let index = 0; index < paths.length; index += 500) {
@@ -275,6 +298,9 @@ export function useDashboardModel({
 					);
 				}
 				setSelected((current) => current.filter((path) => !deleted.includes(path)));
+				setSelectionAnchor((current) =>
+					current && deleted.includes(current) ? null : current,
+				);
 				if (selected.every((path) => deleted.includes(path))) setSelecting(false);
 				setPendingDelete([]);
 			}
@@ -327,8 +353,9 @@ export function useDashboardModel({
 		setSelecting,
 		selected,
 		setSelected,
+		selectCard,
+		clearSelection,
 		deleteEntries,
-		toggleSelected,
 		assignFolder,
 		addToFolder,
 		query,

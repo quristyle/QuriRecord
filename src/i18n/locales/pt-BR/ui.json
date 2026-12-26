@@ -111,6 +111,7 @@
 	"showInFolder": "Mostrar na pasta",
 	"deleteRecording": "Excluir gravação",
 	"deleteSourceFilesAction": "Excluir…",
+	"deleteShortcut": "Del / D",
 	"selectRawFilesToDelete": "Selecionar arquivos originais para excluir",
 	"selectRecordings": "Selecionar gravações",
 	"confirmDeleteSourceFiles": "Mover os arquivos de origem selecionados para a Lixeira? Os projetos que usam esses arquivos não poderão mais reproduzi-los. Você pode restaurar os arquivos da Lixeira para o local original.",

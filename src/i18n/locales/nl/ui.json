@@ -111,6 +111,7 @@
 	"showInFolder": "Weergeven in map",
 	"deleteRecording": "Opname verwijderen",
 	"deleteSourceFilesAction": "Verwijderen…",
+	"deleteShortcut": "Del / D",
 	"selectRawFilesToDelete": "Bronbestanden selecteren om te verwijderen",
 	"selectRecordings": "Opnamen selecteren",
 	"confirmDeleteSourceFiles": "De geselecteerde bronbestanden naar de prullenmand verplaatsen? Projecten die deze bestanden gebruiken, kunnen ze niet meer afspelen. Je kunt de bestanden vanuit de prullenmand op hun oorspronkelijke locatie terugzetten.",

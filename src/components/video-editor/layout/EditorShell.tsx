@@ -434,6 +434,7 @@ export function EditorShell(props: Props) {
 					/>
 					<div
 						className="relative flex min-h-0 flex-1 flex-col"
+						data-window-body
 						onPointerDownCapture={(event) => {
 							if ((event.target as HTMLElement).closest("[data-timeline-item]"))
 								library.setOpen(false);

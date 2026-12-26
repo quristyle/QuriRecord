@@ -935,6 +935,31 @@ interface Window {
 			) => void,
 		) => () => void;
 
+		getWebcamCartoonModel: () => Promise<
+			import("../src/shared/webcamCartoonModel").WebcamCartoonModelState
+		>;
+		downloadWebcamCartoonModel: () => Promise<{
+			success: boolean;
+			path?: string;
+			error?: string;
+		}>;
+		deleteWebcamCartoonModel: () => Promise<{ success: boolean; error?: string }>;
+		prepareWebcamCartoonSession: () => Promise<{
+			success: boolean;
+			provider?: "webgpu" | "cpu";
+			error?: string;
+		}>;
+		runWebcamCartoonFrame: (frame: {
+			width: number;
+			height: number;
+			pixels: Uint8Array;
+		}) => Promise<{ success: boolean; pixels?: Uint8Array; error?: string }>;
+		onWebcamCartoonModelDownloadProgress: (
+			callback: (
+				state: import("../src/shared/webcamCartoonModel").WebcamCartoonModelProgress,
+			) => void,
+		) => () => void;
+
 		getParakeetModelStatus: () => Promise<{
 			success: boolean;
 			exists: boolean;

@@ -17,9 +17,10 @@ import {
 import { drawBlurredBackground } from "./backgroundBlur";
 import type { LegacyFrameRendererContext } from "./legacyFrameRendererContext";
 import { configureHighQuality2DContext } from "./legacyFrameRendererContext";
+import { getWebcamMlTextureSize } from "./webcamMlToonPass";
 import { getWebcamToonTextureSize } from "./webcamToonPass";
 
-export function compositeWithShadows(
+export async function compositeWithShadows(
 	context: Pick<
 		LegacyFrameRendererContext,
 		| "compositeCanvas"
@@ -33,7 +34,7 @@ export function compositeWithShadows(
 	>,
 	includeWebcam: boolean = true,
 	backgroundBlurCanvas?: HTMLCanvasElement,
-): void {
+): Promise<void> {
 	if (!context.compositeCanvas || !context.compositeCtx || !context.app) return;
 
 	const videoCanvas = context.app.canvas as HTMLCanvasElement;
@@ -90,10 +91,10 @@ export function compositeWithShadows(
 		ctx.drawImage(videoCanvas, 0, 0, w, h);
 	}
 
-	if (includeWebcam) context.drawWebcamOverlay(ctx, w, h);
+	if (includeWebcam) await context.drawWebcamOverlay(ctx, w, h);
 }
 
-export function drawWebcamOverlay(
+export async function drawWebcamOverlay(
 	context: Pick<
 		LegacyFrameRendererContext,
 		| "config"
@@ -108,11 +109,12 @@ export function drawWebcamOverlay(
 		| "animationState"
 		| "webcamMotionTimeMs"
 		| "webcamToonPass"
+		| "webcamMlPass"
 	>,
 	ctx: CanvasRenderingContext2D,
 	width: number,
 	height: number,
-): void {
+): Promise<void> {
 	const webcam = context.config.webcam;
 	const webcamShape = webcam?.shape ?? "squircle";
 	const webcamDecodedFrame = context.webcamDecodedFrame;
@@ -258,9 +260,31 @@ export function drawWebcamOverlay(
 		dimensions.height,
 		webcamShape,
 	);
-	// The cartoon repeats the grade on its own samples, so the plan hands the camera
-	// to one of the two and never to both.
-	const plan = planWebcamImage(webcam, { shader: context.webcamToonPass !== null });
+	// The shader repeats the grade on its own samples and the model carries none,
+	// so the plan hands the camera to exactly one of the three and grades it once.
+	const plan = planWebcamImage(webcam, {
+		shader: context.webcamToonPass !== null,
+		ml: context.webcamMlPass !== null,
+	});
+	const mlTexture =
+		plan.ml && context.webcamMlPass
+			? getWebcamMlTextureSize({
+					sourceWidth,
+					sourceHeight,
+					cropRegion: webcam.cropRegion,
+				})
+			: null;
+	// Awaited, not dropped: the frame written has to be the frame the model saw.
+	const mlCanvas =
+		plan.ml && mlTexture
+			? await context.webcamMlPass?.renderAwaited({
+					source: webcamFrameSource,
+					sourceWidth,
+					sourceHeight,
+					texture: mlTexture,
+					blend: plan.ml.blend,
+				})
+			: null;
 	const toonTexture = plan.toon
 		? getWebcamToonTextureSize({
 				sourceWidth,
@@ -279,18 +303,20 @@ export function drawWebcamOverlay(
 					toon: { ...plan.toon, size: toonTexture.size },
 				})
 			: null;
-	const camera = toonCanvas
+	// The model leaves no grade of its own, so the plan's filter lands once, here.
+	const cartoonCanvas = mlCanvas ?? toonCanvas;
+	const camera = cartoonCanvas
 		? {
-				source: toonCanvas as CanvasImageSource,
-				sourceWidth: toonCanvas.width,
-				sourceHeight: toonCanvas.height,
+				source: cartoonCanvas as CanvasImageSource,
+				sourceWidth: cartoonCanvas.width,
+				sourceHeight: cartoonCanvas.height,
 				colorFilter: plan.colorFilter,
 			}
 		: {
 				source: webcamFrameSource,
 				sourceWidth,
 				sourceHeight,
-				colorFilter: planWebcamImage(webcam, { shader: false }).colorFilter,
+				colorFilter: planWebcamImage(webcam, { shader: false, ml: false }).colorFilter,
 			};
 	// Keep fractional layout coordinates in one backing store; rounding a small
 	// bubble canvas and stretching it back shifts the clipped video at the edge.

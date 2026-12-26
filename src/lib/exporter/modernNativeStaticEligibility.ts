@@ -9,7 +9,10 @@ import {
 	normalizeCursorIdleHideSettings,
 } from "@/components/video-editor/videoPlayback/cursorIdleVisibility";
 import { normalizeCursorZoomScaling } from "@/components/video-editor/videoPlayback/cursorScale";
-import { isWebcamCartoonActive } from "@/components/video-editor/webcamCartoon";
+import {
+	isWebcamCartoonActive,
+	isWebcamMlCartoonActive,
+} from "@/components/video-editor/webcamCartoon";
 import { isNeutralWebcamColorGrade } from "@/components/video-editor/webcamColorGrade";
 import { isWebcamCropRegionDefault } from "@/components/video-editor/webcamOverlay";
 import { isVideoWallpaperSource } from "@/lib/wallpapers";
@@ -269,6 +272,11 @@ export function getNativeStaticLayoutSkipReasons(
 	if (session.config.webcam?.enabled && isWebcamCartoonActive(session.config.webcam)) {
 		// Native compositors run no shader over the camera. Cartoon it on the shared renderer.
 		reasons.push("unsupported-webcam-cartoon");
+	}
+
+	if (session.config.webcam?.enabled && isWebcamMlCartoonActive(session.config.webcam)) {
+		// Native compositors run no model over the camera either.
+		reasons.push("unsupported-webcam-ml-cartoon");
 	}
 
 	if (session.config.webcam?.enabled && !hooks.getNativeWebcamSourcePath()) {
