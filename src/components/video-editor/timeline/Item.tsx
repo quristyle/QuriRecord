@@ -11,6 +11,8 @@ import {
 	Scissors,
 	SpeakerX,
 	Turtle,
+	VideoCameraSlashIcon,
+	XIcon,
 	MagnifyingGlass as ZoomIn,
 } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -61,7 +63,16 @@ interface ItemProps {
 	waveformGain?: number;
 	waveformNormalize?: boolean;
 	muted?: boolean;
-	variant?: "zoom" | "trim" | "clip" | "annotation" | "speed" | "audio" | "caption";
+	onRemove?: () => void;
+	variant?:
+		| "zoom"
+		| "trim"
+		| "clip"
+		| "annotation"
+		| "speed"
+		| "audio"
+		| "caption"
+		| "webcam-hidden";
 	isLoading?: boolean;
 	loadingLabel?: string;
 	/** Timeline time a clip edge snaps to while resizing, usually the playhead. */
@@ -146,6 +157,7 @@ function Item({
 	waveformGain = 1,
 	waveformNormalize = false,
 	muted = false,
+	onRemove,
 	variant = "zoom",
 	isLoading = false,
 	loadingLabel,
@@ -432,6 +444,10 @@ function Item({
 	const isSpeed = variant === "speed";
 	const isAudio = variant === "audio";
 	const isCaption = variant === "caption";
+	const isWebcamHidden = variant === "webcam-hidden";
+	const webcamHideLabel = tSettings("webcam.hideSpan", "Webcam hidden");
+	const webcamHideSummary = `${webcamHideLabel} · ${timeLabel}`;
+	const removeWebcamHideLabel = tSettings("webcam.showSpanAgain", "Show webcam here again");
 	const audioSummary = isAudio
 		? `${typeof children === "string" ? children : te("clip", "Clip")} · ${timeLabel}`
 		: undefined;
@@ -452,7 +468,9 @@ function Item({
 						? glassStyles.glassDarkGreen
 						: isCaption
 							? glassStyles.glassCaption
-							: glassStyles.glassYellow;
+							: isWebcamHidden
+								? glassStyles.glassWebcamHidden
+								: glassStyles.glassYellow;
 
 	const handleSelect = (event: React.PointerEvent) => {
 		if (event.button !== 0 || (event.ctrlKey && navigator.platform.startsWith("Mac"))) return;
@@ -494,7 +512,9 @@ function Item({
 					? `${te("clips")}${clipSpeedLabel ? ` ${clipSpeedLabel}` : ""} · ${timeLabel} · ${durationLabel}`
 					: isZoom
 						? zoomSummary
-						: audioSummary
+						: isWebcamHidden
+							? webcamHideSummary
+							: audioSummary
 			}
 			onPointerDownCapture={handleSelect}
 			onDoubleClick={(event) => {
@@ -528,8 +548,11 @@ function Item({
 						minHeight: embedded ? 18 : MIN_BLOCK_HEIGHT_PX,
 						minWidth: MIN_ITEM_PX,
 						containerType: "size",
-						containerName:
-							isZoom || isAnnotation || isAudio ? "timeline-zoom" : undefined,
+						containerName: isWebcamHidden
+							? "timeline-webcam-hidden"
+							: isZoom || isAnnotation || isAudio
+								? "timeline-zoom"
+								: undefined,
 					}}
 					onClick={(event) => {
 						event.stopPropagation();
@@ -631,7 +654,36 @@ function Item({
 						</span>
 					)}
 					{/* Playback-speed badges remain visible independently of duration. */}
-					{isAnnotation ? (
+					{isWebcamHidden ? (
+						<div
+							title={webcamHideSummary}
+							className="relative z-10 flex h-full w-full items-center justify-center"
+						>
+							<VideoCameraSlashIcon
+								aria-hidden="true"
+								className={cn("size-4 shrink-0", glassStyles.webcamHideGlyph)}
+							/>
+							{onRemove && (
+								<button
+									type="button"
+									aria-label={removeWebcamHideLabel}
+									title={removeWebcamHideLabel}
+									className={cn(
+										glassStyles.webcamHideRemove,
+										glassStyles.webcamHideGlyph,
+										"absolute end-1 grid size-4 place-items-center focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-accent",
+									)}
+									onPointerDown={(event) => event.stopPropagation()}
+									onClick={(event) => {
+										event.stopPropagation();
+										onRemove();
+									}}
+								>
+									<XIcon className="size-3" aria-hidden="true" />
+								</button>
+							)}
+						</div>
+					) : isAnnotation ? (
 						<AnnotationLabel
 							type={annotationType}
 							text={typeof children === "string" ? children : ""}
@@ -681,9 +733,6 @@ function Item({
 									</>
 								) : isZoom ? (
 									<span className="zoom-description flex min-w-0 items-center justify-center gap-1 leading-none">
-										<span className="zoom-title max-w-full truncate text-xs font-medium text-white/25">
-											{zoomTitle}
-										</span>
 										<span className="zoom-details flex min-w-0 max-w-full items-center gap-1 text-sm font-normal leading-none">
 											<ZoomIn
 												aria-hidden="true"

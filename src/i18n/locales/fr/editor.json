@@ -1,4 +1,19 @@
 {
+	"multiAnnotation": {
+		"confirm": "Ajouter",
+		"description": "Collez votre texte et choisissez ce qui sépare une annotation de la suivante.",
+		"menuItem": "Plusieurs annotations…",
+		"placeholder": "Une annotation par ligne…",
+		"separateTracks": "Chacune sur sa propre piste",
+		"separator": "Séparer par",
+		"separatorNewline": "Saut de ligne",
+		"separatorPeriod": "Point",
+		"separatorPipe": "Barre verticale",
+		"summarySeparate": "{{count}} annotations, chacune sur sa propre piste à la tête de lecture.",
+		"summaryShared": "{{count}} annotations sur une piste, réparties uniformément sur la timeline.",
+		"textLabel": "Texte de l’annotation",
+		"title": "Ajouter plusieurs annotations"
+	},
 	"socials": "Réseaux sociaux",
 	"projectRecovered": "La version enregistrée précédente a été récupérée",
 	"aspectRatio": {

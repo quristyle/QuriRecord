@@ -215,6 +215,16 @@
 		"webcamHorizontal": "水平",
 		"webcamVertical": "垂直",
 		"webcamMargin": "边距",
+		"webcamColor": "颜色",
+		"webcamBrightness": "亮度",
+		"webcamContrast": "对比度",
+		"webcamSaturation": "饱和度",
+		"webcamTemperature": "色温",
+		"webcamCartoon": "卡通",
+		"webcamCartoonAmount": "强度",
+		"webcamCartoonOutlineWidth": "线条粗细",
+		"webcamCartoonOutlineThreshold": "线条阈值",
+		"webcamCartoonSkinTint": "肤色色调",
 		"webcamVideo": "摄像头视频",
 		"webcamSource": "摄像头来源",
 		"changeWebcamSource": "更换来源",
@@ -249,6 +259,11 @@
 		"settings": "设置",
 		"appearance": "外观",
 		"title": "编辑工具"
+	},
+	"webcam": {
+		"hideSpan": "摄像头已隐藏",
+		"showSpanAgain": "在此重新显示摄像头",
+		"hideSpanAdd": "在此隐藏摄像头"
 	},
 	"captions": {
 		"firstDownload": "首次使用会下载 {{size}} MB 的语音文件，然后自动生成字幕。",

@@ -28,6 +28,7 @@ import { ForwardFrameSource } from "./forwardFrameSource";
 import type { SourceRedactionCanvas } from "./sourceRedaction";
 import type { ExportDiagnosticCallbacks } from "./types";
 import type { WebcamFrameSource } from "./webcamFrameSource";
+import type { WebcamToonPass } from "./webcamToonPass";
 
 export interface FrameRenderConfig extends Pick<ExportDiagnosticCallbacks, "onDiagnostic"> {
 	/** Sparse samples seek optional media directly instead of scanning their prefix. */
@@ -212,6 +213,7 @@ export interface LegacyFrameRendererContext {
 	motionBlurState: MotionBlurState;
 	layoutCache: LayoutCache | null;
 	webcamMotionBlur: WebcamMotionBlur;
+	webcamToonPass: WebcamToonPass | null;
 	webcamMotionTimeMs: number;
 	currentVideoTime: number;
 	springScale: SpringState;

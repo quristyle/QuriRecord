@@ -44,6 +44,7 @@
 	"hints": {
 		"splitClip": "Pressione {{binding}} para dividir o clipe",
 		"addAnnotation": "Pressione {{binding}} para adicionar uma anotação",
-		"addAudio": "Clique no ícone de música para adicionar áudio"
+		"addAudio": "Clique no ícone de música para adicionar áudio",
+		"hideWebcam": "Adicione um intervalo aqui para ocultar a webcam"
 	}
 }

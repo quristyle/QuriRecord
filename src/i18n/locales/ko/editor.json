@@ -1,4 +1,19 @@
 {
+	"multiAnnotation": {
+		"confirm": "추가",
+		"description": "글을 붙여 넣고, 주석을 나눌 기준을 고르세요.",
+		"menuItem": "여러 주석…",
+		"placeholder": "한 줄에 주석 하나…",
+		"separateTracks": "각각 타임라인 만들기",
+		"separator": "나눌 기준",
+		"separatorNewline": "줄바꿈",
+		"separatorPeriod": "마침표",
+		"separatorPipe": "파이프",
+		"summarySeparate": "주석 {{count}}개를 각각 다른 타임라인에, 재생 위치에 만듭니다.",
+		"summaryShared": "주석 {{count}}개를 한 타임라인에 시간 순으로 고르게 나눠 만듭니다.",
+		"textLabel": "주석 내용",
+		"title": "주석 여러 개 추가"
+	},
 	"socials": "소셜 미디어",
 	"projectRecovered": "이전에 저장한 버전을 복구했습니다",
 	"aspectRatio": {

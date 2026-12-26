@@ -509,7 +509,6 @@
 	color: var(--accent-foreground);
 }
 
-.zoom-title,
 .zoom-value,
 .zoom-mode {
 	display: none;
@@ -523,23 +522,14 @@
 	scale: calc(11 / 14);
 }
 
-/* Reveal more metadata as space opens up, with an inline layout for short rows. */
-@container timeline-zoom (height >= 34px) {
-	.zoom-description {
-		flex-direction: column;
-	}
-}
-@container timeline-zoom ((width >= 38px) and (height >= 34px)) or (width >= 62px) {
-	.zoom-title {
-		display: block;
-	}
-}
-@container timeline-zoom ((width >= 56px) and (height >= 34px)) or (width >= 102px) {
+/* Reveal more metadata as space opens up. The height thresholds track the
+   block a lane paints at 85% of TIMELINE_CLIP_ROW_HEIGHT_PX. */
+@container timeline-zoom ((width >= 56px) and (height >= 28px)) or (width >= 102px) {
 	.zoom-value {
 		display: block;
 	}
 }
-@container timeline-zoom ((width >= 116px) and (height >= 34px)) or (width >= 160px) {
+@container timeline-zoom ((width >= 116px) and (height >= 28px)) or (width >= 160px) {
 	.zoom-mode {
 		display: inline-flex;
 	}

@@ -46,6 +46,35 @@ it("blurs the webcam and screen only during zoom and respects webcam visibility"
 	expect(row(2)[50]).toBe(0);
 	expect(row(3)[14]).toBe(0);
 });
+it("leaves the webcam rect empty inside an authored hide span", () => {
+	const config = {
+		width: 1920,
+		height: 1080,
+		frameRate: 10,
+		webcam: {
+			...DEFAULT_WEBCAM_OVERLAY,
+			enabled: true,
+			hiddenRanges: [{ startMs: 100, endMs: 300 }],
+		},
+	} as VideoExporterConfig;
+	const { metalFrames: frames } = buildMetalFrames(
+		config,
+		{ x: 0, y: 0, width: 1920, height: 1080 },
+		undefined,
+		null,
+		0,
+		5,
+		0,
+		0,
+	);
+	const webcamWidth = (i: number) => frames[i * METAL_FRAME_FLOATS + 14];
+	// Frames land on 0, 100, 200, 300 and 400 ms of source time.
+	expect(webcamWidth(0)).toBeGreaterThan(0);
+	expect(webcamWidth(1)).toBe(0);
+	expect(webcamWidth(2)).toBe(0);
+	expect(webcamWidth(3)).toBeGreaterThan(0);
+});
+
 const cursorAtlas: NativeCursorAtlas = {
 	style: "macos",
 	heightScale: 1.5,

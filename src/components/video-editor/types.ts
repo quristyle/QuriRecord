@@ -282,8 +282,24 @@ export interface WebcamOverlaySettings {
 	previewFrame?: "standard" | "soft-blur";
 	/** Source-time intervals containing webcam footage in an imported sequence. */
 	visibleRanges?: { startMs: number; endMs: number }[];
+	/**
+	 * Source-time intervals the author hid the overlay in. Kept apart from
+	 * `visibleRanges`, which states where footage exists and is reset on import.
+	 */
+	hiddenRanges?: { startMs: number; endMs: number }[];
 	/** Repeat independently uploaded webcam footage. */
 	loop?: boolean;
+	/** Colour grade, neutral while missing so ungraded projects load unchanged. */
+	brightness?: number;
+	contrast?: number;
+	saturation?: number;
+	/** Warm above zero, cool below it. */
+	temperature?: number;
+	/** Cartoon filter, absent while off so projects without it load unchanged. */
+	cartoonAmount?: number;
+	cartoonOutlineWidth?: number;
+	cartoonOutlineThreshold?: number;
+	cartoonPalette?: number;
 	enabled: boolean;
 	sourcePath: string | null;
 	timeOffsetMs: number;

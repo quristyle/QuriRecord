@@ -44,6 +44,7 @@
 	"hints": {
 		"splitClip": "Nhấn {{binding}} để tách clip",
 		"addAnnotation": "Nhấn {{binding}} để thêm chú thích",
-		"addAudio": "Bấm biểu tượng nốt nhạc để thêm âm thanh"
+		"addAudio": "Bấm biểu tượng nốt nhạc để thêm âm thanh",
+		"hideWebcam": "Thêm một đoạn tại đây để ẩn webcam"
 	}
 }

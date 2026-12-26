@@ -66,6 +66,7 @@ import {
 	syncWebcamFrame as syncWebcamFrameOperation,
 } from "./legacyFrameWebcamMedia";
 import { SourceRedactionCanvas } from "./sourceRedaction";
+import type { WebcamToonPass } from "./webcamToonPass";
 
 export class FrameRenderer {
 	private get context(): LegacyFrameRendererContext {
@@ -140,6 +141,8 @@ export class FrameRenderer {
 	protected layoutCache: LayoutCache | null = null;
 
 	protected webcamMotionBlur = new WebcamMotionBlur();
+
+	protected webcamToonPass: WebcamToonPass | null = null;
 
 	protected webcamMotionTimeMs = 0;
 

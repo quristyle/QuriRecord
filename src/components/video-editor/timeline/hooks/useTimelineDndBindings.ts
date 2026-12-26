@@ -16,7 +16,7 @@ import {
 	isAudioTrackRowId,
 } from "../core/rows";
 import { spansOverlap } from "../core/spans";
-import type { ClipSequenceSpan, TimelineRenderItem } from "../core/timelineTypes";
+import type { ClipSequenceSpan, TimelineRegion, TimelineRenderItem } from "../core/timelineTypes";
 import { buildAllRegionSpans, buildTimelineItems, resolveDropRowId } from "../model/timelineModel";
 
 interface UseTimelineDndBindingsParams {
@@ -27,6 +27,7 @@ interface UseTimelineDndBindingsParams {
 	speedRegions: SpeedRegion[];
 	audioRegions: AudioRegion[];
 	captionCues: CaptionCue[];
+	webcamHiddenRegions: TimelineRegion[];
 	onZoomSpanChange: (id: string, span: Span) => void;
 	onTrimSpanChange?: (id: string, span: Span) => void;
 	onClipSpanChange?: (id: string, span: ClipSequenceSpan) => void;
@@ -34,6 +35,7 @@ interface UseTimelineDndBindingsParams {
 	onSpeedSpanChange?: (id: string, span: Span) => void;
 	onAudioSpanChange?: (id: string, span: Span, trackIndex?: number) => void;
 	onCaptionSpanChange?: (id: string, span: Span) => void;
+	onWebcamHiddenSpanChange?: (id: string, span: Span) => void;
 }
 
 type TimelineItemKind =
@@ -44,6 +46,7 @@ type TimelineItemKind =
 	| "speed"
 	| "audio"
 	| "caption"
+	| "webcam-hidden"
 	| null;
 
 export function useTimelineDndBindings({
@@ -54,6 +57,7 @@ export function useTimelineDndBindings({
 	speedRegions,
 	audioRegions,
 	captionCues,
+	webcamHiddenRegions,
 	onZoomSpanChange,
 	onTrimSpanChange,
 	onClipSpanChange,
@@ -61,6 +65,7 @@ export function useTimelineDndBindings({
 	onSpeedSpanChange,
 	onAudioSpanChange,
 	onCaptionSpanChange,
+	onWebcamHiddenSpanChange,
 }: UseTimelineDndBindingsParams) {
 	const resolveItemKind = useCallback(
 		(id: string): TimelineItemKind => {
@@ -71,6 +76,7 @@ export function useTimelineDndBindings({
 			if (speedRegions.some((r) => r.id === id)) return "speed";
 			if (audioRegions.some((r) => r.id === id)) return "audio";
 			if (captionCues.some((c) => c.id === id)) return "caption";
+			if (webcamHiddenRegions.some((r) => r.id === id)) return "webcam-hidden";
 			return null;
 		},
 		[
@@ -81,6 +87,7 @@ export function useTimelineDndBindings({
 			speedRegions,
 			audioRegions,
 			captionCues,
+			webcamHiddenRegions,
 		],
 	);
 
@@ -103,7 +110,8 @@ export function useTimelineDndBindings({
 			if (!excludeId) return false;
 			const itemKind = resolveItemKind(excludeId);
 
-			if (itemKind === "annotation") return false;
+			// Hide spans are holes, not content: dropping one onto another merges them.
+			if (itemKind === "annotation" || itemKind === "webcam-hidden") return false;
 
 			const checkOverlap = (regions: { id: string; startMs: number; endMs: number }[]) =>
 				regions.some((region) => {
@@ -148,8 +156,16 @@ export function useTimelineDndBindings({
 				annotationRegions,
 				audioRegions,
 				captionCues,
+				webcamHiddenRegions,
 			}),
-		[zoomRegions, clipRegions, annotationRegions, audioRegions, captionCues],
+		[
+			zoomRegions,
+			clipRegions,
+			annotationRegions,
+			audioRegions,
+			captionCues,
+			webcamHiddenRegions,
+		],
 	);
 
 	const allRegionSpans = useMemo(
@@ -160,8 +176,16 @@ export function useTimelineDndBindings({
 				audioRegions,
 				annotationRegions,
 				captionCues,
+				webcamHiddenRegions,
 			}),
-		[zoomRegions, clipRegions, audioRegions, annotationRegions, captionCues],
+		[
+			zoomRegions,
+			clipRegions,
+			audioRegions,
+			annotationRegions,
+			captionCues,
+			webcamHiddenRegions,
+		],
 	);
 
 	const getResolvedDropRowId = useCallback(
@@ -188,6 +212,8 @@ export function useTimelineDndBindings({
 				onAudioSpanChange?.(id, span, nextTrackIndex);
 			} else if (itemKind === "caption") {
 				onCaptionSpanChange?.(id, span);
+			} else if (itemKind === "webcam-hidden") {
+				onWebcamHiddenSpanChange?.(id, span);
 			}
 		},
 		[
@@ -200,6 +226,7 @@ export function useTimelineDndBindings({
 			onSpeedSpanChange,
 			onAudioSpanChange,
 			onCaptionSpanChange,
+			onWebcamHiddenSpanChange,
 		],
 	);
 

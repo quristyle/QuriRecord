@@ -333,6 +333,7 @@ export function useProjectOpenActions({
 			appearance.setWebcam((previous) => ({
 				...previous,
 				visibleRanges: undefined,
+				hiddenRanges: undefined,
 				enabled: false,
 				sourcePath: null,
 				loop: false,

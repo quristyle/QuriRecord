@@ -5,6 +5,7 @@ import {
 	isWebcamVisibleAtSourceTime,
 	webcamReferenceSeconds,
 } from "@/components/video-editor/videoPlayback/webcamSync";
+import { planWebcamImage } from "@/components/video-editor/webcamCartoon";
 import { getWebcamEdgeFeatherPixels } from "@/components/video-editor/webcamEdgeFeather";
 import {
 	getCropMatchedWebcamHeightPercent,
@@ -16,6 +17,7 @@ import {
 import { drawBlurredBackground } from "./backgroundBlur";
 import type { LegacyFrameRendererContext } from "./legacyFrameRendererContext";
 import { configureHighQuality2DContext } from "./legacyFrameRendererContext";
+import { getWebcamToonTextureSize } from "./webcamToonPass";
 
 export function compositeWithShadows(
 	context: Pick<
@@ -105,6 +107,7 @@ export function drawWebcamOverlay(
 		| "webcamFrameCacheCtx"
 		| "animationState"
 		| "webcamMotionTimeMs"
+		| "webcamToonPass"
 	>,
 	ctx: CanvasRenderingContext2D,
 	width: number,
@@ -255,19 +258,51 @@ export function drawWebcamOverlay(
 		dimensions.height,
 		webcamShape,
 	);
+	// The cartoon repeats the grade on its own samples, so the plan hands the camera
+	// to one of the two and never to both.
+	const plan = planWebcamImage(webcam, { shader: context.webcamToonPass !== null });
+	const toonTexture = plan.toon
+		? getWebcamToonTextureSize({
+				sourceWidth,
+				sourceHeight,
+				cropRegion: webcam.cropRegion,
+				displayShortSide: Math.min(dimensions.width, dimensions.height),
+			})
+		: null;
+	const toonCanvas =
+		plan.toon && toonTexture
+			? context.webcamToonPass?.render({
+					source: webcamFrameSource,
+					sourceWidth,
+					sourceHeight,
+					texture: toonTexture,
+					toon: { ...plan.toon, size: toonTexture.size },
+				})
+			: null;
+	const camera = toonCanvas
+		? {
+				source: toonCanvas as CanvasImageSource,
+				sourceWidth: toonCanvas.width,
+				sourceHeight: toonCanvas.height,
+				colorFilter: plan.colorFilter,
+			}
+		: {
+				source: webcamFrameSource,
+				sourceWidth,
+				sourceHeight,
+				colorFilter: planWebcamImage(webcam, { shader: false }).colorFilter,
+			};
 	// Keep fractional layout coordinates in one backing store; rounding a small
 	// bubble canvas and stretching it back shifts the clipped video at the edge.
 	const overlay = context.webcamMotionBlur.render({
 		renderStill: true,
 		edgeFeatherPx: getWebcamEdgeFeatherPixels(webcam.previewFrame, width),
+		...camera,
 		layout: { x, y, ...dimensions, radius },
 		shape: webcamShape,
 		timeMs: context.webcamMotionTimeMs,
 		playing: true,
 		amount: context.config.zoomMotionBlur ?? 0,
-		source: webcamFrameSource,
-		sourceWidth,
-		sourceHeight,
 		cropRegion: webcam.cropRegion,
 		mirror: webcam.mirror,
 		shadow: webcam.shadow ?? 0,

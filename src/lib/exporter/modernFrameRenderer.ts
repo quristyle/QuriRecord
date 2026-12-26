@@ -72,6 +72,7 @@ export class FrameRenderer implements FrameRenderContext {
 
 	async initialize(): Promise<void> {
 		await this.scene.initialize();
+		await this.webcam.initialize();
 	}
 
 	async renderFrame(

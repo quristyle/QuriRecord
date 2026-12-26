@@ -235,7 +235,17 @@
 		"webcamCustomPosition": "Vị trí tùy chỉnh",
 		"webcamHorizontal": "Ngang",
 		"webcamVertical": "Dọc",
-		"webcamMargin": "Khoảng cách tới mép"
+		"webcamMargin": "Khoảng cách tới mép",
+		"webcamColor": "Màu sắc",
+		"webcamBrightness": "Độ sáng",
+		"webcamContrast": "Độ tương phản",
+		"webcamSaturation": "Độ bão hòa",
+		"webcamTemperature": "Nhiệt độ màu",
+		"webcamCartoon": "Hoạt hình",
+		"webcamCartoonAmount": "Mức độ",
+		"webcamCartoonOutlineWidth": "Độ dày nét",
+		"webcamCartoonOutlineThreshold": "Ngưỡng nét",
+		"webcamCartoonSkinTint": "Tông da"
 	},
 	"sections": {
 		"scene": "Cảnh",
@@ -249,6 +259,11 @@
 		"settings": "Cài đặt",
 		"appearance": "Giao diện",
 		"title": "Công cụ chỉnh sửa"
+	},
+	"webcam": {
+		"hideSpan": "Đã ẩn webcam",
+		"showSpanAgain": "Hiện lại webcam tại đây",
+		"hideSpanAdd": "Ẩn webcam tại đây"
 	},
 	"captions": {
 		"firstDownload": "Lần đầu, ứng dụng tải {{size}} MB dữ liệu nhận dạng giọng nói rồi tạo phụ đề.",

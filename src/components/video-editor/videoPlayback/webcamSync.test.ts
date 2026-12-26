@@ -196,3 +196,52 @@ describe("imported webcam visibility", () => {
 		expect(isWebcamVisibleAtSourceTime({}, 0)).toBe(true);
 	});
 });
+
+describe("authored webcam hide spans", () => {
+	it("hides inside a span and keeps the span's own end visible", () => {
+		const webcam = { hiddenRanges: [{ startMs: 1000, endMs: 2000 }] };
+		expect(isWebcamVisibleAtSourceTime(webcam, 0.999)).toBe(true);
+		expect(isWebcamVisibleAtSourceTime(webcam, 1)).toBe(false);
+		expect(isWebcamVisibleAtSourceTime(webcam, 1.5)).toBe(false);
+		expect(isWebcamVisibleAtSourceTime(webcam, 2)).toBe(true);
+	});
+
+	it("ignores an empty list and a zero-length span", () => {
+		expect(isWebcamVisibleAtSourceTime({ hiddenRanges: [] }, 1)).toBe(true);
+		expect(
+			isWebcamVisibleAtSourceTime({ hiddenRanges: [{ startMs: 1000, endMs: 1000 }] }, 1),
+		).toBe(true);
+	});
+
+	it("hides across overlapping and adjacent spans", () => {
+		const webcam = {
+			hiddenRanges: [
+				{ startMs: 1000, endMs: 2000 },
+				{ startMs: 1500, endMs: 2500 },
+				{ startMs: 2500, endMs: 3000 },
+			],
+		};
+		expect(isWebcamVisibleAtSourceTime(webcam, 1.8)).toBe(false);
+		expect(isWebcamVisibleAtSourceTime(webcam, 2.4)).toBe(false);
+		expect(isWebcamVisibleAtSourceTime(webcam, 2.5)).toBe(false);
+		expect(isWebcamVisibleAtSourceTime(webcam, 3)).toBe(true);
+	});
+
+	it("needs footage as well as the absence of a hide span", () => {
+		const webcam = {
+			visibleRanges: [{ startMs: 1000, endMs: 5000 }],
+			hiddenRanges: [{ startMs: 2000, endMs: 3000 }],
+		};
+		expect(isWebcamVisibleAtSourceTime(webcam, 0.5)).toBe(false);
+		expect(isWebcamVisibleAtSourceTime(webcam, 1.5)).toBe(true);
+		expect(isWebcamVisibleAtSourceTime(webcam, 2.5)).toBe(false);
+		expect(isWebcamVisibleAtSourceTime(webcam, 3.5)).toBe(true);
+		// A hide span outside the footage changes nothing.
+		expect(
+			isWebcamVisibleAtSourceTime(
+				{ visibleRanges: [], hiddenRanges: [{ startMs: 0, endMs: 100 }] },
+				4,
+			),
+		).toBe(false);
+	});
+});

@@ -1,4 +1,19 @@
 {
+	"multiAnnotation": {
+		"confirm": "Toevoegen",
+		"description": "Plak je tekst en kies wat de ene annotatie van de volgende scheidt.",
+		"menuItem": "Meerdere annotaties…",
+		"placeholder": "Eén annotatie per regel…",
+		"separateTracks": "Elk op een eigen spoor",
+		"separator": "Splitsen op",
+		"separatorNewline": "Regeleinde",
+		"separatorPeriod": "Punt",
+		"separatorPipe": "Verticale streep",
+		"summarySeparate": "{{count}} annotaties, elk op een eigen spoor bij de afspeelkop.",
+		"summaryShared": "{{count}} annotaties op één spoor, gelijkmatig verdeeld over de tijdlijn.",
+		"textLabel": "Annotatietekst",
+		"title": "Meerdere annotaties toevoegen"
+	},
 	"socials": "Socials",
 	"projectRecovered": "De vorige opgeslagen versie is hersteld",
 	"aspectRatio": {

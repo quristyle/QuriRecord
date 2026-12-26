@@ -44,6 +44,7 @@
 	"hints": {
 		"splitClip": "按 {{binding}} 拆分片段",
 		"addAnnotation": "按 {{binding}} 添加注释",
-		"addAudio": "点击音乐图标添加音频"
+		"addAudio": "点击音乐图标添加音频",
+		"hideWebcam": "在此添加区间以隐藏摄像头"
 	}
 }

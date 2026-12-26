@@ -39,6 +39,7 @@ import {
 	Languages,
 	Layers,
 	ListFilter,
+	ListPlus as ListPlusGlyph,
 	Lock,
 	LogOut,
 	Maximize,
@@ -159,6 +160,7 @@ export const FolderOpen = lucide(FolderOpenGlyph);
 export const FolderSimple = lucide(Folder, true);
 export const FrameCorners = lucide(Frame);
 export const FunnelSimple = lucide(ListFilter);
+export const ListPlus = lucide(ListPlusGlyph);
 export const Gauge = lucide(GaugeGlyph);
 export const Gear = lucide(Settings);
 export const GearSix = lucide(Settings);

@@ -1,4 +1,19 @@
 {
+	"multiAnnotation": {
+		"confirm": "Ekle",
+		"description": "Metnini yapıştır ve bir notu diğerinden neyin ayıracağını seç.",
+		"menuItem": "Birden çok not…",
+		"placeholder": "Her satıra bir not…",
+		"separateTracks": "Her biri kendi parçasında",
+		"separator": "Ayırma ölçütü",
+		"separatorNewline": "Satır sonu",
+		"separatorPeriod": "Nokta",
+		"separatorPipe": "Dikey çizgi",
+		"summarySeparate": "{{count}} not, her biri oynatma başlığında kendi parçasında.",
+		"summaryShared": "{{count}} not tek bir parçada, zaman çizelgesine eşit olarak dağıtılır.",
+		"textLabel": "Not metni",
+		"title": "Birden çok not ekle"
+	},
 	"socials": "Sosyal Medya",
 	"projectRecovered": "Önceki kaydedilen sürüm kurtarıldı",
 	"aspectRatio": {

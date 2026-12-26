@@ -402,6 +402,49 @@ describe("ModernFrameRenderer webcam export fallback", () => {
 		expect(renderer.webcam.webcamSprite).toBeTruthy();
 	});
 
+	it("hides the overlay inside an authored hide span, on the frame's source time", () => {
+		const renderer = createRenderer();
+		renderer.config.webcam = {
+			...DEFAULT_WEBCAM_OVERLAY,
+			enabled: true,
+			hiddenRanges: [{ startMs: 9000, endMs: 11000 }],
+		};
+		renderer.webcamMedia.lastSyncedWebcamTime = 10;
+		renderer.webcamMedia.webcamVideoElement = {
+			currentTime: 10,
+			readyState: 2,
+			seeking: false,
+			videoWidth: 640,
+			videoHeight: 360,
+			duration: Number.NaN,
+		};
+		renderer.scene.webcamRootContainer = {
+			visible: true,
+			addChild: vi.fn(),
+			position: { set: vi.fn() },
+		};
+		renderer.scene.webcamContainer = { addChildAt: vi.fn() };
+		renderer.scene.webcamMaskGraphics = {
+			clear: vi.fn(),
+			moveTo: vi.fn(),
+			lineTo: vi.fn(),
+			closePath: vi.fn(),
+			fill: vi.fn(),
+		};
+		renderer.webcamShadowLayers = [];
+		renderer.motion.animationState = { appliedScale: 1 };
+
+		renderer.currentVideoTime = 10;
+		renderer.webcam.updateWebcamOverlay(10);
+		expect(renderer.scene.webcamRootContainer.visible).toBe(false);
+
+		renderer.currentVideoTime = 11;
+		renderer.webcamMedia.lastSyncedWebcamTime = 11;
+		renderer.webcamMedia.webcamVideoElement.currentTime = 11;
+		renderer.webcam.updateWebcamOverlay(11);
+		expect(renderer.scene.webcamRootContainer.visible).toBe(true);
+	});
+
 	it("keeps the webcam live when the media element time is current but lastSyncedWebcamTime is stale", () => {
 		const renderer = createRenderer();
 		renderer.config.webcam = {

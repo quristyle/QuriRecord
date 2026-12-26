@@ -44,6 +44,7 @@
 	"hints": {
 		"splitClip": "Klibi bölmek için {{binding}} tuşuna basın",
 		"addAnnotation": "Açıklama eklemek için {{binding}} tuşuna basın",
-		"addAudio": "Ses eklemek için müzik simgesine tıklayın"
+		"addAudio": "Ses eklemek için müzik simgesine tıklayın",
+		"hideWebcam": "Web kamerasını gizlemek için buraya bir aralık ekleyin"
 	}
 }

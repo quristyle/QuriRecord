@@ -55,6 +55,8 @@ interface RenderOptions {
 	resolution?: number;
 	/** Width of the soft border in layout pixels; zero keeps the standard frame. */
 	edgeFeatherPx?: number;
+	/** Colour grade for the camera image, in CSS filter syntax. */
+	colorFilter?: string;
 	// Composite a single clipped frame and its shadow when there is no shutter.
 	renderStill?: boolean;
 	shape?: WebcamShape;
@@ -229,6 +231,8 @@ export class WebcamMotionBlur {
 				out.translate(sample.width, 0);
 				out.scale(-1, 1);
 			}
+			// Grade the camera alone; the rim and the shadow are drawn outside this pass.
+			out.filter = options.colorFilter ?? "none";
 			const scale = Math.max(sample.width / sw, sample.height / sh);
 			out.drawImage(
 				source,

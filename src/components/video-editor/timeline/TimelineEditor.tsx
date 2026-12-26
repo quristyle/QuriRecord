@@ -50,7 +50,7 @@ import KeyframeMarkers from "./components/markers/KeyframeMarkers";
 import TimelineCanvas from "./components/viewport/TimelineCanvas";
 import TimelineWrapper from "./components/wrapper/TimelineWrapper";
 import { calculateTimelineScale } from "./core/time";
-import type { ClipSequenceSpan } from "./core/timelineTypes";
+import type { ClipSequenceSpan, TimelineRegion } from "./core/timelineTypes";
 import type { ZoomPresentationOptions } from "./core/zoomPresentation";
 import { useTimelineEditorRuntime } from "./hooks/useTimelineEditorRuntime";
 import { useTimelineRange } from "./hooks/useTimelineRange";
@@ -99,6 +99,15 @@ export interface TimelineEditorProps {
 		type?: AnnotationRegion["type"],
 		placement?: Pick<AnnotationRegion, "position" | "size">,
 	) => void;
+	onMultipleAnnotationsAdded?: (
+		pieces: string[],
+		options: {
+			separateTracks: boolean;
+			baseTrack: number;
+			totalMs: number;
+			playheadSpan: Span;
+		},
+	) => void;
 	onAnnotationSpanChange?: (id: string, span: Span, trackIndex?: number) => void;
 	onAnnotationDelete?: (id: string) => void;
 	selectedAnnotationId?: string | null;
@@ -119,6 +128,11 @@ export interface TimelineEditorProps {
 	captionQuickAddEnabled?: boolean;
 	selectedCaptionId?: string | null;
 	onSelectCaption?: (id: string | null) => void;
+	webcamHiddenRegions?: TimelineRegion[];
+	webcamLaneEnabled?: boolean;
+	onWebcamHiddenAdded?: (span: Span) => void;
+	onWebcamHiddenSpanChange?: (id: string, span: Span) => void;
+	onWebcamHiddenDelete?: (id: string) => void;
 	videoPath?: string | null;
 	videoSourcePath?: string | null;
 	cursorTelemetrySourcePath?: string | null;
@@ -146,7 +160,9 @@ export interface TimelineEditorHandle {
 		type?: AnnotationRegion["type"],
 		placement?: Pick<AnnotationRegion, "position" | "size">,
 	) => void;
+	addMultipleAnnotations: (pieces: string[], separateTracks: boolean, baseTrack: number) => void;
 	addAudio: (trackIndex?: number) => Promise<void>;
+	hideWebcam: () => void;
 	keyframes: { id: string; time: number }[];
 }
 
@@ -185,6 +201,7 @@ const TimelineEditor = forwardRef<TimelineEditorHandle, TimelineEditorProps>(
 			onSelectClip,
 			annotationRegions = [],
 			onAnnotationAdded,
+			onMultipleAnnotationsAdded,
 			onAnnotationSpanChange,
 			onAnnotationDelete,
 			selectedAnnotationId,
@@ -205,6 +222,11 @@ const TimelineEditor = forwardRef<TimelineEditorHandle, TimelineEditorProps>(
 			captionQuickAddEnabled = true,
 			selectedCaptionId,
 			onSelectCaption,
+			webcamHiddenRegions = [],
+			webcamLaneEnabled = false,
+			onWebcamHiddenAdded,
+			onWebcamHiddenSpanChange,
+			onWebcamHiddenDelete,
 			videoPath,
 			videoSourcePath,
 			cursorTelemetrySourcePath,
@@ -400,6 +422,8 @@ const TimelineEditor = forwardRef<TimelineEditorHandle, TimelineEditorProps>(
 			canPlaceCaptionAtMs,
 			addCaptionAtMs,
 			resolveCaptionSpanAtMs,
+			canHideWebcamAtMs,
+			handleHideWebcam,
 		} = useTimelineEditorRuntime({
 			ref,
 			videoDuration,
@@ -430,6 +454,7 @@ const TimelineEditor = forwardRef<TimelineEditorHandle, TimelineEditorProps>(
 			onSelectClip,
 			annotationRegions,
 			onAnnotationAdded,
+			onMultipleAnnotationsAdded,
 			onAnnotationSpanChange,
 			onAnnotationDelete,
 			selectedAnnotationId,
@@ -448,6 +473,9 @@ const TimelineEditor = forwardRef<TimelineEditorHandle, TimelineEditorProps>(
 			onCaptionAdded,
 			selectedCaptionId,
 			onSelectCaption,
+			webcamHiddenRegions,
+			onWebcamHiddenSpanChange,
+			onWebcamHiddenAdded,
 			isMac,
 			keyShortcuts,
 			isTimelineFocusedRef,
@@ -616,6 +644,16 @@ const TimelineEditor = forwardRef<TimelineEditorHandle, TimelineEditorProps>(
 						shortcuts: [keyShortcuts.addAnnotation],
 						disabled: !onAnnotationAdded,
 					},
+					...(webcamLaneEnabled
+						? [
+								{
+									id: "hide-webcam",
+									label: t("settings.webcam.hideSpanAdd", "Hide Webcam Here"),
+									run: handleHideWebcam,
+									disabled: !canHideWebcamAtMs(currentTimeMs),
+								},
+							]
+						: []),
 					{
 						id: "fit-timeline",
 						label: t("timeline.zoom.fit", "Fit Timeline"),
@@ -652,6 +690,9 @@ const TimelineEditor = forwardRef<TimelineEditorHandle, TimelineEditorProps>(
 					annotation: onAnnotationDelete ? deleteSelectedAnnotation : undefined,
 					audio: onAudioDelete ? deleteSelectedAudio : undefined,
 					caption: onCaptionDelete ? deleteSelectedCaption : undefined,
+					"webcam-hidden": onWebcamHiddenDelete
+						? () => onWebcamHiddenDelete(menuItem.id)
+						: undefined,
 					trim: undefined,
 					speed: undefined,
 				}[menuItem.variant];
@@ -881,6 +922,8 @@ const TimelineEditor = forwardRef<TimelineEditorHandle, TimelineEditorProps>(
 							resolveCaptionSpanAtMs={resolveCaptionSpanAtMs}
 							captionsEnabled={captionsEnabled}
 							captionQuickAddEnabled={captionQuickAddEnabled}
+							webcamLaneEnabled={webcamLaneEnabled}
+							onRemoveWebcamHidden={onWebcamHiddenDelete}
 							onSelectZoom={handleSelectZoom}
 							onSelectClip={selectClip}
 							onSelectAnnotation={handleSelectAnnotation}

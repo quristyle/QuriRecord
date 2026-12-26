@@ -20,6 +20,7 @@ import {
 	CAPTION_ROW_ID,
 	CLIP_ROW_ID,
 	SOURCE_AUDIO_ROW_ID,
+	WEBCAM_ROW_ID,
 	ZOOM_ROW_ID,
 } from "../../core/constants";
 import {
@@ -86,6 +87,8 @@ export const TimelineCanvasRows = memo(function TimelineCanvasRows({
 	onCaptionRowMouseLeave,
 	onCaptionRowMouseDown,
 	onCaptionRowClick,
+	webcamLaneEnabled = false,
+	onRemoveWebcamHidden,
 }: TimelineCanvasRowsProps) {
 	const t = useScopedT("timeline");
 	const { shortcuts, isMac } = useShortcuts();
@@ -96,6 +99,7 @@ export const TimelineCanvasRows = memo(function TimelineCanvasRows({
 		binding: formatBinding(shortcuts.addAnnotation, isMac),
 	});
 	const hintAudio = t("hints.addAudio", "Click music icon to add audio");
+	const hintWebcamHide = t("hints.hideWebcam", "Add a span here to hide the webcam");
 	const commonT = useScopedT("common");
 	const shouldNudgeAutoZooms = useContext(AutoZoomNudgeContext);
 	const {
@@ -104,65 +108,74 @@ export const TimelineCanvasRows = memo(function TimelineCanvasRows({
 		range: { start: rangeStart },
 	} = useTimelineContext();
 	const hiddenIds = useMemo(() => new Set(liveHiddenItemIds ?? []), [liveHiddenItemIds]);
-	const { clipItems, zoomItems, captionItems, annotationRows, audioRows } = useMemo(() => {
-		const nextClipItems: TimelineRenderItem[] = [];
-		const nextZoomItems: TimelineRenderItem[] = [];
-		const nextCaptionItems: TimelineRenderItem[] = [];
-		const annotationBuckets = new Map<number, TimelineRenderItem[]>();
-		const audioBuckets = new Map<number, TimelineRenderItem[]>();
+	const { clipItems, zoomItems, captionItems, webcamHiddenItems, annotationRows, audioRows } =
+		useMemo(() => {
+			const nextClipItems: TimelineRenderItem[] = [];
+			const nextZoomItems: TimelineRenderItem[] = [];
+			const nextCaptionItems: TimelineRenderItem[] = [];
+			const nextWebcamHiddenItems: TimelineRenderItem[] = [];
+			const annotationBuckets = new Map<number, TimelineRenderItem[]>();
+			const audioBuckets = new Map<number, TimelineRenderItem[]>();
 
-		for (const item of items) {
-			if (item.rowId === CLIP_ROW_ID) {
-				nextClipItems.push(item);
-				continue;
+			for (const item of items) {
+				if (item.rowId === CLIP_ROW_ID) {
+					nextClipItems.push(item);
+					continue;
+				}
+				if (item.rowId === ZOOM_ROW_ID) {
+					nextZoomItems.push(item);
+					continue;
+				}
+				if (item.rowId === CAPTION_ROW_ID) {
+					nextCaptionItems.push(item);
+					continue;
+				}
+				if (item.rowId === WEBCAM_ROW_ID) {
+					nextWebcamHiddenItems.push(item);
+					continue;
+				}
+				if (isAnnotationTrackRowId(item.rowId)) {
+					const trackIndex = getAnnotationTrackIndex(item.rowId);
+					const bucket = annotationBuckets.get(trackIndex);
+					if (bucket) bucket.push(item);
+					else annotationBuckets.set(trackIndex, [item]);
+					continue;
+				}
+				if (isAudioTrackRowId(item.rowId)) {
+					const trackIndex = getAudioTrackIndex(item.rowId);
+					const bucket = audioBuckets.get(trackIndex);
+					if (bucket) bucket.push(item);
+					else audioBuckets.set(trackIndex, [item]);
+				}
 			}
-			if (item.rowId === ZOOM_ROW_ID) {
-				nextZoomItems.push(item);
-				continue;
-			}
-			if (item.rowId === CAPTION_ROW_ID) {
-				nextCaptionItems.push(item);
-				continue;
-			}
-			if (isAnnotationTrackRowId(item.rowId)) {
-				const trackIndex = getAnnotationTrackIndex(item.rowId);
-				const bucket = annotationBuckets.get(trackIndex);
-				if (bucket) bucket.push(item);
-				else annotationBuckets.set(trackIndex, [item]);
-				continue;
-			}
-			if (isAudioTrackRowId(item.rowId)) {
-				const trackIndex = getAudioTrackIndex(item.rowId);
-				const bucket = audioBuckets.get(trackIndex);
-				if (bucket) bucket.push(item);
-				else audioBuckets.set(trackIndex, [item]);
-			}
-		}
 
-		const annotationRowsSorted = Array.from(annotationBuckets.entries())
-			.sort(([left], [right]) => left - right)
-			.map(([trackIndex, rowItems]) => ({
-				rowId: getAnnotationTrackRowId(trackIndex),
-				items: rowItems,
-			}));
-		const audioRowsSorted = Array.from(audioBuckets.entries())
-			.sort(([left], [right]) => left - right)
-			.map(([trackIndex, rowItems]) => ({
-				rowId: getAudioTrackRowId(trackIndex),
-				items: rowItems,
-			}));
+			const annotationRowsSorted = Array.from(annotationBuckets.entries())
+				.sort(([left], [right]) => left - right)
+				.map(([trackIndex, rowItems]) => ({
+					rowId: getAnnotationTrackRowId(trackIndex),
+					items: rowItems,
+				}));
+			const audioRowsSorted = Array.from(audioBuckets.entries())
+				.sort(([left], [right]) => left - right)
+				.map(([trackIndex, rowItems]) => ({
+					rowId: getAudioTrackRowId(trackIndex),
+					items: rowItems,
+				}));
 
-		return {
-			clipItems: nextClipItems,
-			zoomItems: nextZoomItems,
-			captionItems: nextCaptionItems,
-			annotationRows: annotationRowsSorted,
-			audioRows: audioRowsSorted,
-		};
-	}, [items]);
+			return {
+				clipItems: nextClipItems,
+				zoomItems: nextZoomItems,
+				captionItems: nextCaptionItems,
+				webcamHiddenItems: nextWebcamHiddenItems,
+				annotationRows: annotationRowsSorted,
+				audioRows: audioRowsSorted,
+			};
+		}, [items]);
 
 	const sourceRows = showSourceAudioTrack ? sourceAudioTracks : [];
-	const hasExtraTracks = annotationRows.length + audioRows.length + sourceRows.length > 0;
+	const hasExtraTracks =
+		annotationRows.length + audioRows.length + sourceRows.length + (webcamLaneEnabled ? 1 : 0) >
+		0;
 	// Keep the last hovered block's row open across gaps and selection changes.
 	const [hoveredRow, setHoveredRow] = useState<string>(CLIP_ROW_ID);
 	// Adding a block acts like hovering it once. Selecting or moving an existing
@@ -193,6 +206,7 @@ export const TimelineCanvasRows = memo(function TimelineCanvasRows({
 	const expandedRow =
 		hoveredRow === CLIP_ROW_ID ||
 		hoveredRow === ZOOM_ROW_ID ||
+		(webcamLaneEnabled && hoveredRow === WEBCAM_ROW_ID) ||
 		annotationRows.some((row) => row.rowId === hoveredRow) ||
 		audioRows.some((row) => row.rowId === hoveredRow) ||
 		sourceRows.some((track) => `${SOURCE_AUDIO_ROW_ID}-${track.id}` === hoveredRow)
@@ -608,6 +622,34 @@ export const TimelineCanvasRows = memo(function TimelineCanvasRows({
 					</Item>
 				))}
 			</Row>
+
+			{webcamLaneEnabled && (
+				<Row
+					enteringTrack
+					id={WEBCAM_ROW_ID}
+					onBlockHover={setHoveredRow}
+					compact={expandedRow !== WEBCAM_ROW_ID}
+					isEmpty={webcamHiddenItems.length === 0}
+					hint={hintWebcamHide}
+				>
+					{webcamHiddenItems.map((item) => (
+						<Item
+							id={item.id}
+							key={item.id}
+							rowId={item.rowId}
+							span={item.span}
+							variant="webcam-hidden"
+							onRemove={
+								onRemoveWebcamHidden
+									? () => onRemoveWebcamHidden(item.id)
+									: undefined
+							}
+						>
+							{item.label}
+						</Item>
+					))}
+				</Row>
+			)}
 
 			{annotationRows.map(({ rowId, items: rowItems }, index) => (
 				<Row

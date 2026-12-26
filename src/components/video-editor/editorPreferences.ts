@@ -81,7 +81,7 @@ type PresetAutoCaptionSettings = ProjectEditorState["autoCaptionSettings"];
 type PresetCropRegion = ProjectEditorState["cropRegion"];
 type PresetWebcamSettings = Omit<
 	ProjectEditorState["webcam"],
-	"sourcePath" | "visibleRanges" | "loop"
+	"sourcePath" | "visibleRanges" | "hiddenRanges" | "loop"
 >;
 
 export interface EditorPresetSnapshot extends Omit<PersistedEditorControls, "webcam"> {
@@ -244,6 +244,7 @@ export function normalizeEditorPresetSnapshot(candidate: unknown): EditorPresetS
 	const {
 		sourcePath: _sourcePath,
 		visibleRanges: _visibleRanges,
+		hiddenRanges: _hiddenRanges,
 		loop: _loop,
 		...webcam
 	} = normalizedWebcam;

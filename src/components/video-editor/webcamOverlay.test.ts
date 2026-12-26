@@ -248,6 +248,7 @@ vi.mock("react", async (importOriginal) => ({
 	...(await importOriginal<typeof import("react")>()),
 	useCallback: <T>(callback: T) => callback,
 	useEffect: () => undefined,
+	useState: <T>(initial: T) => [initial, () => undefined],
 	useRef: (value: unknown) => {
 		previewMemo.ref ??= { current: value };
 		return previewMemo.ref;

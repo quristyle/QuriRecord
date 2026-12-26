@@ -4,6 +4,7 @@ import {
 	DEFAULT_CURSOR_CONFIG,
 	PixiCursorOverlay,
 } from "@/components/video-editor/videoPlayback/cursorRenderer";
+import { isWebcamCartoonActive } from "@/components/video-editor/webcamCartoon";
 import { prepareExportCursorAssets } from "@/lib/exporter/exportCursorAssets";
 import { createVideoBlurFilters } from "@/lib/exporter/videoBlurFilters";
 import {
@@ -20,6 +21,7 @@ import {
 	summarizeRendererAttempts,
 	toErrorMessage,
 } from "./legacyFrameRendererContext";
+import { WebcamToonPass } from "./webcamToonPass";
 
 export async function createPixiApplication(
 	context: Pick<LegacyFrameRendererContext, "config">,
@@ -117,10 +119,15 @@ export async function initialize(
 		| "shadowCanvas"
 		| "shadowCtx"
 		| "maskGraphics"
+		| "webcamToonPass"
 	>,
 ): Promise<void> {
 	if (context.config.autoCaptionSettings?.enabled)
 		await ensureCaptionFontLoaded(context.config.autoCaptionSettings);
+	// The cartoon renderer is built here because a frame callback cannot await one.
+	if (context.config.webcam?.enabled && isWebcamCartoonActive(context.config.webcam)) {
+		context.webcamToonPass = await WebcamToonPass.create();
+	}
 	const cursorOverlayEnabled = await prepareExportCursorAssets(context.config);
 
 	// Create canvas for rendering

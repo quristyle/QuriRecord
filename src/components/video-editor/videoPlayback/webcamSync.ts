@@ -1,4 +1,5 @@
 import { clampMediaTimeToDuration } from "@/lib/mediaTiming";
+import { isWebcamHiddenAtSourceTime } from "../webcamHiddenRanges";
 
 const HAVE_CURRENT_DATA_READY_STATE = 2;
 
@@ -102,16 +103,25 @@ export function shouldSeekWebcamMedia({
 	return timelineJumped || Math.abs(webcamCurrentTime - desiredTime) > driftThreshold;
 }
 
-/** Missing ranges means an original recording; an empty list means no webcam frames. */
+/**
+ * Missing ranges means an original recording; an empty list means no webcam frames.
+ * Authored hide spans cut into whatever footage exists, so both rules live here —
+ * preview and every exporter read visibility from this one function.
+ */
 export function isWebcamVisibleAtSourceTime(
-	webcam: { visibleRanges?: { startMs: number; endMs: number }[] } | undefined,
+	webcam:
+		| {
+				visibleRanges?: { startMs: number; endMs: number }[];
+				hiddenRanges?: { startMs: number; endMs: number }[];
+		  }
+		| undefined,
 	sourceTimeSeconds: number,
 ): boolean {
-	return (
+	const sourceTimeMs = sourceTimeSeconds * 1000;
+	const hasFootage =
 		!webcam?.visibleRanges ||
 		webcam.visibleRanges.some(
-			({ startMs, endMs }) =>
-				sourceTimeSeconds * 1000 >= startMs && sourceTimeSeconds * 1000 < endMs,
-		)
-	);
+			({ startMs, endMs }) => sourceTimeMs >= startMs && sourceTimeMs < endMs,
+		);
+	return hasFootage && !isWebcamHiddenAtSourceTime(webcam?.hiddenRanges, sourceTimeMs);
 }

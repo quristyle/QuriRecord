@@ -1,4 +1,19 @@
 {
+	"multiAnnotation": {
+		"confirm": "Add",
+		"description": "Paste your text and choose what separates one annotation from the next.",
+		"menuItem": "Multiple Annotations…",
+		"placeholder": "One annotation per line…",
+		"separateTracks": "Give each one its own track",
+		"separator": "Split by",
+		"separatorNewline": "Line break",
+		"separatorPeriod": "Full stop",
+		"separatorPipe": "Pipe",
+		"summarySeparate": "{{count}} annotations, each on its own track at the playhead.",
+		"summaryShared": "{{count}} annotations on one track, spread evenly across the timeline.",
+		"textLabel": "Annotation text",
+		"title": "Add multiple annotations"
+	},
 	"socials": "Socials",
 	"projectRecovered": "Recovered the previous saved version",
 	"aspectRatio": {

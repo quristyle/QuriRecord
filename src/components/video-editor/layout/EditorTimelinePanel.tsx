@@ -1,4 +1,4 @@
-import { type RefObject, useState } from "react";
+import { type RefObject, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CaretUpIcon } from "@/components/ui/icons";
 import { useScopedT } from "@/contexts/I18nContext";
@@ -12,6 +12,7 @@ import type { useClipRegionCommands } from "../hooks/useClipRegionCommands";
 import type { useEditorPlaybackControls } from "../hooks/useEditorPlaybackControls";
 import type { useTimelineProjection } from "../hooks/useTimelineProjection";
 import type { useZoomRegionCommands } from "../hooks/useZoomRegionCommands";
+import type { useAppearanceState } from "../state/useAppearanceState";
 import type { useTimelineState } from "../state/useTimelineState";
 import type { ZoomPresentationOptions } from "../timeline/core/zoomPresentation";
 import type { TimelineMenuHistory } from "../timeline/TimelineContextMenu";
@@ -22,6 +23,14 @@ import {
 	TIMELINE_PANEL_BOTTOM_PADDING_PX,
 } from "../timeline/timelineLayout";
 import type { VideoPlaybackRef } from "../VideoPlayback";
+import {
+	addWebcamHiddenRange,
+	projectWebcamHiddenRanges,
+	removeWebcamHiddenRange,
+	replaceWebcamHiddenRange,
+	retimeWebcamHiddenFragment,
+	webcamHideSpanToSource,
+} from "../webcamHiddenRanges";
 
 type Props = {
 	history: TimelineMenuHistory;
@@ -31,6 +40,7 @@ type Props = {
 	onTimelineZoomPositionChange: (position: number | null) => void;
 	getAnnotationPlacement?: VideoPlaybackRef["getAnnotationPlacement"];
 	timeline: ReturnType<typeof useTimelineState>;
+	appearance: ReturnType<typeof useAppearanceState>;
 	projection: ReturnType<typeof useTimelineProjection>;
 	playback: ReturnType<typeof useEditorPlaybackControls>;
 	audio: ReturnType<typeof useVideoEditorAudio>;
@@ -62,6 +72,7 @@ export function EditorTimelinePanel(props: Props) {
 	const {
 		timelineRef,
 		timeline,
+		appearance,
 		projection,
 		playback,
 		audio,
@@ -100,6 +111,50 @@ export function EditorTimelinePanel(props: Props) {
 	const onCaptionDelete = useStableCallback((id: string) => {
 		const fragment = projection.effectiveCaptionRegions.find((cue) => cue.id === id);
 		if (fragment) captionCommands.handleCaptionDelete(fragment.sourceCueId);
+	});
+	const webcam = appearance.webcam;
+	const webcamHiddenFragments = useMemo(
+		() => projectWebcamHiddenRanges(webcam.hiddenRanges, timeline.clipRegions),
+		[webcam.hiddenRanges, timeline.clipRegions],
+	);
+	const webcamHiddenRegions = useMemo(
+		() =>
+			webcamHiddenFragments.map(({ id, startMs, endMs }) => ({
+				id,
+				startMs,
+				endMs,
+			})),
+		[webcamHiddenFragments],
+	);
+	const onWebcamHiddenAdded = useStableCallback((span: { start: number; end: number }) => {
+		const range = webcamHideSpanToSource(span, timeline.clipRegions);
+		if (!range) return;
+		appearance.setWebcam((current) => ({
+			...current,
+			hiddenRanges: addWebcamHiddenRange(current.hiddenRanges, range),
+		}));
+	});
+	const onWebcamHiddenSpanChange = useStableCallback(
+		(id: string, span: { start: number; end: number }) => {
+			const fragment = webcamHiddenFragments.find((item) => item.id === id);
+			if (!fragment) return;
+			appearance.setWebcam((current) => ({
+				...current,
+				hiddenRanges: replaceWebcamHiddenRange(
+					current.hiddenRanges,
+					fragment.index,
+					retimeWebcamHiddenFragment(fragment, span),
+				),
+			}));
+		},
+	);
+	const onWebcamHiddenDelete = useStableCallback((id: string) => {
+		const fragment = webcamHiddenFragments.find((item) => item.id === id);
+		if (!fragment) return;
+		appearance.setWebcam((current) => ({
+			...current,
+			hiddenRanges: removeWebcamHiddenRange(current.hiddenRanges, fragment.index),
+		}));
 	});
 	const onAnnotationAdded = useStableCallback(
 		(
@@ -215,9 +270,15 @@ export function EditorTimelinePanel(props: Props) {
 				onCaptionDelete={onCaptionDelete}
 				onCaptionAdded={captionCommands.handleCaptionAdded}
 				captionsEnabled={timeline.autoCaptionSettings.enabled}
+				webcamHiddenRegions={webcamHiddenRegions}
+				webcamLaneEnabled={Boolean(webcam.enabled && webcam.sourcePath)}
+				onWebcamHiddenAdded={onWebcamHiddenAdded}
+				onWebcamHiddenSpanChange={onWebcamHiddenSpanChange}
+				onWebcamHiddenDelete={onWebcamHiddenDelete}
 				captionQuickAddEnabled={timeline.autoCaptionSettings.timelineQuickAdd}
 				annotationRegions={timeline.annotationRegions}
 				onAnnotationAdded={onAnnotationAdded}
+				onMultipleAnnotationsAdded={annotationCommands.handleMultipleAnnotationsAdded}
 				onAnnotationSpanChange={annotationCommands.handleAnnotationSpanChange}
 				onAnnotationDelete={annotationCommands.handleAnnotationDelete}
 				selectedAnnotationId={timeline.selectedAnnotationId}

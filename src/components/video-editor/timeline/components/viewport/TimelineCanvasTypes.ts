@@ -25,6 +25,8 @@ export interface TimelineCanvasProps {
 	resolveCaptionSpanAtMs?: (startMs: number) => { start: number; end: number } | null;
 	captionsEnabled?: boolean;
 	captionQuickAddEnabled?: boolean;
+	webcamLaneEnabled?: boolean;
+	onRemoveWebcamHidden?: (id: string) => void;
 	selectedZoomId: string | null;
 	selectedClipId?: string | null;
 	selectedClipIds?: string[];
@@ -90,4 +92,6 @@ export interface TimelineCanvasRowsProps {
 	onCaptionRowMouseLeave: MouseEventHandler<HTMLDivElement>;
 	onCaptionRowMouseDown: MouseEventHandler<HTMLDivElement>;
 	onCaptionRowClick: MouseEventHandler<HTMLDivElement>;
+	webcamLaneEnabled?: boolean;
+	onRemoveWebcamHidden?: (id: string) => void;
 }

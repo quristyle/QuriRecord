@@ -1,6 +1,11 @@
 import { Sprite } from "pixi.js";
 import { DEFAULT_WEBCAM_ROUNDNESS, DEFAULT_WEBCAM_SIZE } from "@/components/video-editor/types";
 import { isWebcamVisibleAtSourceTime } from "@/components/video-editor/videoPlayback/webcamSync";
+import {
+	isWebcamCartoonActive,
+	planWebcamImage,
+	type WebcamImagePlan,
+} from "@/components/video-editor/webcamCartoon";
 import { getWebcamEdgeFeatherPixels } from "@/components/video-editor/webcamEdgeFeather";
 import { WebcamMotionBlur } from "@/components/video-editor/webcamMotionBlur";
 import {
@@ -13,8 +18,13 @@ import {
 } from "@/components/video-editor/webcamOverlay";
 import { drawSquircleOnGraphics } from "@/lib/geometry/squircle";
 import type { FrameRenderContext } from "./modernFrameRenderer";
-import type { MutableVideoTextureSource, WebcamLayoutCache } from "./modernFrameTypes";
+import type {
+	MutableVideoTextureSource,
+	WebcamLayoutCache,
+	WebcamRenderSource,
+} from "./modernFrameTypes";
 import { applyCoverLayoutToSprite, areNearlyEqual } from "./modernFrameUtils";
+import { getWebcamToonTextureSize, WebcamToonPass } from "./webcamToonPass";
 
 /** Owns webcam resources for one export renderer. */
 export class FrameWebcam {
@@ -42,6 +52,15 @@ export class FrameWebcam {
 	webcamLayoutCache: WebcamLayoutCache | null = null;
 
 	webcamTextureUsesStartupStaging = false;
+
+	webcamToonPass: WebcamToonPass | null = null;
+
+	/** The cartoon renderer is built here because a frame callback cannot await one. */
+	async initialize(): Promise<void> {
+		if (!this.context.config.webcam?.enabled) return;
+		if (!isWebcamCartoonActive(this.context.config.webcam)) return;
+		this.webcamToonPass = await WebcamToonPass.create();
+	}
 
 	ensureWebcamSprite(
 		source: CanvasImageSource | VideoFrame,
@@ -83,6 +102,38 @@ export class FrameWebcam {
 		if (this.context.scene.webcamRootContainer) {
 			this.context.scene.webcamRootContainer.visible = sourceWidth > 0 && sourceHeight > 0;
 		}
+	}
+
+	/** The camera drawn through the cartoon filter, or null when it is not running. */
+	private renderCartoonedWebcam(
+		plan: WebcamImagePlan,
+		webcamSource: WebcamRenderSource,
+		displayShortSide: number,
+	) {
+		if (plan.toon === null || !this.webcamToonPass) return null;
+		// The source this path receives has the crop already applied.
+		const texture = getWebcamToonTextureSize({
+			sourceWidth: webcamSource.width,
+			sourceHeight: webcamSource.height,
+			displayShortSide,
+		});
+		if (!texture) return null;
+		const canvas = this.webcamToonPass.render({
+			source: webcamSource.source,
+			sourceWidth: webcamSource.width,
+			sourceHeight: webcamSource.height,
+			texture,
+			toon: { ...plan.toon, size: texture.size },
+		});
+		if (!canvas) return null;
+		// Typed "none": the shader already graded every sample it took.
+		const colorFilter: "none" = plan.colorFilter;
+		return {
+			source: canvas as CanvasImageSource,
+			sourceWidth: canvas.width,
+			sourceHeight: canvas.height,
+			colorFilter,
+		};
 	}
 
 	hasMatchingWebcamLayout(nextLayout: WebcamLayoutCache): boolean {
@@ -276,6 +327,20 @@ export class FrameWebcam {
 			mirror: webcam.mirror,
 		};
 
+		// The cartoon repeats the grade on its own samples, so the plan hands the
+		// camera to one of the two and never to both.
+		const imagePlan = planWebcamImage(webcam, { shader: this.webcamToonPass !== null });
+		const camera = this.renderCartoonedWebcam(
+			imagePlan,
+			renderableWebcamSource,
+			Math.min(dimensions.width, dimensions.height),
+		) ?? {
+			source: renderableWebcamSource.source,
+			sourceWidth: renderableWebcamSource.width,
+			sourceHeight: renderableWebcamSource.height,
+			colorFilter: planWebcamImage(webcam, { shader: false }).colorFilter,
+		};
+
 		// Composite the clipped image before applying its shadow. A separate black
 		// silhouette and a GPU stencil have different edge coverage, exposing a rim.
 		const blur = this.webcamMotionBlur.render({
@@ -284,14 +349,12 @@ export class FrameWebcam {
 				webcam.previewFrame,
 				this.context.config.width,
 			),
+			...camera,
 			layout: { x: position.x, y: position.y, ...dimensions, radius },
 			shape: webcamShape,
 			timeMs: frameTimeMs,
 			playing: true,
 			amount: this.context.config.zoomMotionBlur ?? 0,
-			source: renderableWebcamSource.source,
-			sourceWidth: renderableWebcamSource.width,
-			sourceHeight: renderableWebcamSource.height,
 			mirror: webcam.mirror,
 			shadow: webcam.shadow ?? 0,
 		});

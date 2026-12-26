@@ -9,6 +9,8 @@ import {
 	normalizeCursorIdleHideSettings,
 } from "@/components/video-editor/videoPlayback/cursorIdleVisibility";
 import { normalizeCursorZoomScaling } from "@/components/video-editor/videoPlayback/cursorScale";
+import { isWebcamCartoonActive } from "@/components/video-editor/webcamCartoon";
+import { isNeutralWebcamColorGrade } from "@/components/video-editor/webcamColorGrade";
 import { isWebcamCropRegionDefault } from "@/components/video-editor/webcamOverlay";
 import { isVideoWallpaperSource } from "@/lib/wallpapers";
 import { requiresClipTimelineRendering } from "./clipTimeline";
@@ -257,6 +259,16 @@ export function getNativeStaticLayoutSkipReasons(
 		// Native GPU compositors use a different corner and shadow model.
 		// Keep webcam exports on the shared renderer used by preview.
 		reasons.push("native-webcam-style-mismatch");
+	}
+
+	if (session.config.webcam?.enabled && !isNeutralWebcamColorGrade(session.config.webcam)) {
+		// Native compositors copy the camera unchanged. Grade it on the shared renderer.
+		reasons.push("unsupported-webcam-color-grade");
+	}
+
+	if (session.config.webcam?.enabled && isWebcamCartoonActive(session.config.webcam)) {
+		// Native compositors run no shader over the camera. Cartoon it on the shared renderer.
+		reasons.push("unsupported-webcam-cartoon");
 	}
 
 	if (session.config.webcam?.enabled && !hooks.getNativeWebcamSourcePath()) {

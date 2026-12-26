@@ -239,7 +239,17 @@
 		"webcamCustomPosition": "Custom position",
 		"webcamHorizontal": "Horizontal",
 		"webcamVertical": "Vertical",
-		"webcamMargin": "Margin"
+		"webcamMargin": "Margin",
+		"webcamColor": "Color",
+		"webcamBrightness": "Brightness",
+		"webcamContrast": "Contrast",
+		"webcamSaturation": "Saturation",
+		"webcamTemperature": "Temperature",
+		"webcamCartoon": "Cartoon",
+		"webcamCartoonAmount": "Amount",
+		"webcamCartoonOutlineWidth": "Line width",
+		"webcamCartoonOutlineThreshold": "Line threshold",
+		"webcamCartoonSkinTint": "Skin tint"
 	},
 	"sections": {
 		"scene": "Scene",
@@ -253,6 +263,11 @@
 		"settings": "Settings",
 		"appearance": "Appearance",
 		"title": "Editor tools"
+	},
+	"webcam": {
+		"hideSpan": "Webcam hidden",
+		"showSpanAgain": "Show webcam here again",
+		"hideSpanAdd": "Hide Webcam Here"
 	},
 	"captions": {
 		"firstDownload": "First use downloads {{size}} MB of speech files, then generates captions.",

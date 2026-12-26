@@ -44,6 +44,7 @@
 	"hints": {
 		"splitClip": "Drücke {{binding}}, um den Clip zu teilen",
 		"addAnnotation": "Drücke {{binding}}, um eine Anmerkung hinzuzufügen",
-		"addAudio": "Klicke auf das Musiksymbol, um Audio hinzuzufügen"
+		"addAudio": "Klicke auf das Musiksymbol, um Audio hinzuzufügen",
+		"hideWebcam": "Bereich hinzufügen, um die Webcam auszublenden"
 	}
 }

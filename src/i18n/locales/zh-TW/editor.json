@@ -1,4 +1,19 @@
 {
+	"multiAnnotation": {
+		"confirm": "新增",
+		"description": "貼上文字，並選擇用什麼字元分隔每則註解。",
+		"menuItem": "批次註解…",
+		"placeholder": "每行一則註解…",
+		"separateTracks": "每則各佔一條軌道",
+		"separator": "分隔方式",
+		"separatorNewline": "換行",
+		"separatorPeriod": "句號",
+		"separatorPipe": "直線",
+		"summarySeparate": "將在播放磁頭處建立 {{count}} 則註解，每則各佔一條軌道。",
+		"summaryShared": "將在同一條軌道上建立 {{count}} 則註解，沿時間軸平均分配。",
+		"textLabel": "註解文字",
+		"title": "批次新增註解"
+	},
 	"socials": "社群媒體",
 	"projectRecovered": "已復原上一個儲存的版本",
 	"aspectRatio": {

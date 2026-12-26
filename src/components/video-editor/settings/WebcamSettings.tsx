@@ -19,6 +19,16 @@ import {
 	type WebcamPositionPreset,
 	type WebcamShape,
 } from "../types";
+import {
+	isNeutralWebcamCartoon,
+	resolveWebcamCartoon,
+	WEBCAM_CARTOON_RANGE,
+} from "../webcamCartoon";
+import {
+	isNeutralWebcamColorGrade,
+	resolveWebcamColorGrade,
+	WEBCAM_COLOR_GRADE_RANGE,
+} from "../webcamColorGrade";
 import { WebcamCropControl } from "../WebcamCropControl";
 import {
 	getCropMatchedWebcamHeightPercent,
@@ -26,6 +36,8 @@ import {
 	normalizeWebcamCropRegion,
 	resolveWebcamCorner,
 } from "../webcamOverlay";
+import { SectionLabel } from "./SettingsSectionLabel";
+import { useSettingsTranslations } from "./useSettingsTranslations";
 
 interface WebcamSettingsProps {
 	advanced: boolean;
@@ -157,7 +169,7 @@ export function WebcamSettings({
 	onWebcamChange,
 	onUploadWebcam,
 }: WebcamSettingsProps) {
-	const tSettings = useScopedT("settings");
+	const { tSettings, t } = useSettingsTranslations();
 	const webcamFileName = webcam?.sourcePath?.split(/[\\/]/).pop() ?? null;
 	const webcamPositionPreset = webcam?.positionPreset ?? DEFAULT_WEBCAM_POSITION_PRESET;
 	const webcamPositionX = webcam?.positionX ?? DEFAULT_WEBCAM_POSITION_X;
@@ -165,6 +177,8 @@ export function WebcamSettings({
 	const webcamWidth = webcam?.width ?? webcam?.size ?? DEFAULT_WEBCAM_SIZE;
 	const webcamHeight = webcam?.height ?? webcam?.size ?? DEFAULT_WEBCAM_SIZE;
 	const webcamCrop = normalizeWebcamCropRegion(webcam?.cropRegion);
+	const colorGrade = resolveWebcamColorGrade(webcam);
+	const cartoon = resolveWebcamCartoon(webcam);
 
 	const updateWebcam = (patch: Partial<WebcamOverlaySettings>) => {
 		if (!webcam || !onWebcamChange) return;
@@ -456,6 +470,124 @@ export function WebcamSettings({
 						})
 					}
 				/>
+				<div className="flex flex-col gap-3">
+					<div className="flex items-center justify-between gap-3">
+						<SectionLabel>{tSettings("effects.webcamColor", "Color")}</SectionLabel>
+						{isNeutralWebcamColorGrade(webcam) ? null : (
+							<Button
+								variant="ghost"
+								size="sm"
+								className="text-xs text-muted"
+								type="button"
+								onClick={() =>
+									updateWebcam({
+										brightness: undefined,
+										contrast: undefined,
+										saturation: undefined,
+										temperature: undefined,
+									})
+								}
+							>
+								{t("common.actions.reset", "Reset")}
+							</Button>
+						)}
+					</div>
+					<SliderControl
+						label={tSettings("effects.webcamBrightness", "Brightness")}
+						value={colorGrade.brightness}
+						min={WEBCAM_COLOR_GRADE_RANGE.brightness.min}
+						max={WEBCAM_COLOR_GRADE_RANGE.brightness.max}
+						step={0.01}
+						onChange={(v) => updateWebcam({ brightness: v })}
+						formatValue={(v) => `${Math.round(v * 100)}%`}
+					/>
+					<SliderControl
+						label={tSettings("effects.webcamContrast", "Contrast")}
+						value={colorGrade.contrast}
+						min={WEBCAM_COLOR_GRADE_RANGE.contrast.min}
+						max={WEBCAM_COLOR_GRADE_RANGE.contrast.max}
+						step={0.01}
+						onChange={(v) => updateWebcam({ contrast: v })}
+						formatValue={(v) => `${Math.round(v * 100)}%`}
+					/>
+					<SliderControl
+						label={tSettings("effects.webcamSaturation", "Saturation")}
+						value={colorGrade.saturation}
+						min={WEBCAM_COLOR_GRADE_RANGE.saturation.min}
+						max={WEBCAM_COLOR_GRADE_RANGE.saturation.max}
+						step={0.01}
+						onChange={(v) => updateWebcam({ saturation: v })}
+						formatValue={(v) => `${Math.round(v * 100)}%`}
+					/>
+					<SliderControl
+						label={tSettings("effects.webcamTemperature", "Temperature")}
+						value={colorGrade.temperature}
+						min={WEBCAM_COLOR_GRADE_RANGE.temperature.min}
+						max={WEBCAM_COLOR_GRADE_RANGE.temperature.max}
+						step={1}
+						onChange={(v) => updateWebcam({ temperature: v })}
+						formatValue={(v) => `${v > 0 ? "+" : ""}${Math.round(v)}%`}
+					/>
+				</div>
+				<div className="flex flex-col gap-3">
+					<div className="flex items-center justify-between gap-3">
+						<SectionLabel>{tSettings("effects.webcamCartoon", "Cartoon")}</SectionLabel>
+						{isNeutralWebcamCartoon(webcam) ? null : (
+							<Button
+								variant="ghost"
+								size="sm"
+								className="text-xs text-muted"
+								type="button"
+								onClick={() =>
+									updateWebcam({
+										cartoonAmount: undefined,
+										cartoonOutlineWidth: undefined,
+										cartoonOutlineThreshold: undefined,
+										cartoonPalette: undefined,
+									})
+								}
+							>
+								{t("common.actions.reset", "Reset")}
+							</Button>
+						)}
+					</div>
+					<SliderControl
+						label={tSettings("effects.webcamCartoonAmount", "Amount")}
+						value={cartoon.cartoonAmount}
+						min={WEBCAM_CARTOON_RANGE.cartoonAmount.min}
+						max={WEBCAM_CARTOON_RANGE.cartoonAmount.max}
+						step={0.01}
+						onChange={(v) => updateWebcam({ cartoonAmount: v })}
+						formatValue={(v) => `${Math.round(v * 100)}%`}
+					/>
+					<SliderControl
+						label={tSettings("effects.webcamCartoonOutlineWidth", "Line width")}
+						value={cartoon.cartoonOutlineWidth}
+						min={WEBCAM_CARTOON_RANGE.cartoonOutlineWidth.min}
+						max={WEBCAM_CARTOON_RANGE.cartoonOutlineWidth.max}
+						step={0.01}
+						onChange={(v) => updateWebcam({ cartoonOutlineWidth: v })}
+						formatValue={(v) => `${Math.round(v * 100)}%`}
+					/>
+					<SliderControl
+						label={tSettings("effects.webcamCartoonOutlineThreshold", "Line threshold")}
+						value={cartoon.cartoonOutlineThreshold}
+						min={WEBCAM_CARTOON_RANGE.cartoonOutlineThreshold.min}
+						max={WEBCAM_CARTOON_RANGE.cartoonOutlineThreshold.max}
+						step={0.01}
+						onChange={(v) => updateWebcam({ cartoonOutlineThreshold: v })}
+						formatValue={(v) => `${Math.round(v * 100)}%`}
+					/>
+					<SliderControl
+						label={tSettings("effects.webcamCartoonSkinTint", "Skin tint")}
+						value={cartoon.cartoonPalette}
+						min={WEBCAM_CARTOON_RANGE.cartoonPalette.min}
+						max={WEBCAM_CARTOON_RANGE.cartoonPalette.max}
+						step={0.01}
+						onChange={(v) => updateWebcam({ cartoonPalette: v })}
+						formatValue={(v) => `${Math.round(v * 100)}%`}
+					/>
+				</div>
 				{advanced && (
 					<SliderControl
 						label={tSettings("effects.webcamMargin", "Margin")}

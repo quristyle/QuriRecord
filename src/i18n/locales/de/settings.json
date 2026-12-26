@@ -215,6 +215,16 @@
 		"webcamHorizontal": "Horizontal",
 		"webcamVertical": "Vertikal",
 		"webcamMargin": "Randabstand",
+		"webcamColor": "Farbe",
+		"webcamBrightness": "Helligkeit",
+		"webcamContrast": "Kontrast",
+		"webcamSaturation": "Sättigung",
+		"webcamTemperature": "Farbtemperatur",
+		"webcamCartoon": "Comic",
+		"webcamCartoonAmount": "Stärke",
+		"webcamCartoonOutlineWidth": "Linienstärke",
+		"webcamCartoonOutlineThreshold": "Linienschwelle",
+		"webcamCartoonSkinTint": "Hautton",
 		"webcamVideo": "Webcam-Video",
 		"webcamSource": "Webcam-Quelle",
 		"changeWebcamSource": "Quelle ändern",
@@ -249,6 +259,11 @@
 		"settings": "Einstellungen",
 		"appearance": "Erscheinungsbild",
 		"title": "Bearbeitungswerkzeuge"
+	},
+	"webcam": {
+		"hideSpan": "Webcam ausgeblendet",
+		"showSpanAgain": "Webcam hier wieder einblenden",
+		"hideSpanAdd": "Webcam hier ausblenden"
 	},
 	"captions": {
 		"firstDownload": "Bei der ersten Nutzung werden {{size}} MB Sprachdateien heruntergeladen und dann Untertitel erstellt.",

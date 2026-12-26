@@ -27,10 +27,16 @@ import {
 	Scissors,
 	SkipBack,
 	SkipForward,
+	ListPlus,
 	TextT,
 	Trash,
+	VideoCameraSlashIcon,
 } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+	MultiAnnotationDialog,
+	type MultiAnnotationSubmit,
+} from "../annotations/MultiAnnotationDialog";
 import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import type { useI18n } from "@/contexts/I18nContext";
 import { useI18n as useUiLocale } from "@/contexts/I18nContext";
@@ -244,12 +250,15 @@ export function EditorPreviewPanel(props: Props) {
 			setError(error, failure);
 		}
 	};
+	const [multiAnnotationOpen, setMultiAnnotationOpen] = useState(false);
 	const cropButton = useRef<HTMLButtonElement>(null);
 	const cropWasOpen = useRef(false);
 	const importFromClipsLabel = t("ui.importFromClips");
 	const importFromDeviceLabel = t("ui.importFromDevice");
 	const annotationLabel = t("timeline.annotation.label");
+	const multiAnnotationLabel = t("editor.multiAnnotation.menuItem", "Multiple Annotations…");
 	const audioLabel = t("timeline.audio.label");
+	const hideWebcamLabel = t("settings.webcam.hideSpanAdd", "Hide Webcam Here");
 	useEffect(() => {
 		if (cropWasOpen.current && !isCropping) cropButton.current?.focus();
 		cropWasOpen.current = isCropping;
@@ -566,6 +575,16 @@ export function EditorPreviewPanel(props: Props) {
 								{annotationLabel}
 							</DropdownMenuItem>
 							<DropdownMenuItem
+								textValue={multiAnnotationLabel}
+								onClick={() => setMultiAnnotationOpen(true)}
+							>
+								<ListPlus
+									className="size-4 shrink-0 text-muted-foreground"
+									aria-hidden="true"
+								/>
+								{multiAnnotationLabel}
+							</DropdownMenuItem>
+							<DropdownMenuItem
 								textValue={audioLabel}
 								onClick={() => {
 									const nextTrack =
@@ -585,6 +604,18 @@ export function EditorPreviewPanel(props: Props) {
 								/>
 								{audioLabel}
 							</DropdownMenuItem>
+							{appearance.webcam.enabled && appearance.webcam.sourcePath ? (
+								<DropdownMenuItem
+									textValue={hideWebcamLabel}
+									onClick={() => timelineRef.current?.hideWebcam()}
+								>
+									<VideoCameraSlashIcon
+										className="size-4 shrink-0 text-muted-foreground"
+										aria-hidden="true"
+									/>
+									{hideWebcamLabel}
+								</DropdownMenuItem>
+							) : null}
 						</DropdownMenuContent>
 					</DropdownMenu>
 					<Button
@@ -731,6 +762,25 @@ export function EditorPreviewPanel(props: Props) {
 					</Button>
 				</div>
 			</div>
+			<MultiAnnotationDialog
+				open={multiAnnotationOpen}
+				onOpenChange={setMultiAnnotationOpen}
+				onSubmit={(result: MultiAnnotationSubmit) => {
+					const nextTrack =
+						timeline.annotationRegions.length > 0
+							? Math.max(
+									...timeline.annotationRegions.map(
+										(region) => region.trackIndex ?? 0,
+									),
+								) + 1
+							: 0;
+					timelineRef.current?.addMultipleAnnotations(
+						result.pieces,
+						result.separateTracks,
+						nextTrack,
+					);
+				}}
+			/>
 		</>
 	);
 }

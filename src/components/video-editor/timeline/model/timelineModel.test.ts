@@ -169,6 +169,36 @@ describe("timeline model", () => {
 		expect(spans.map((s) => s.rowId)).toEqual(["row-zoom", "row-clip", "row-audio-2"]);
 	});
 
+	it("puts webcam hide spans on their own row and keeps them out of other lanes", () => {
+		const webcamHiddenRegions = [{ id: "hide-0", startMs: 400, endMs: 900 }];
+		const items = buildTimelineItems({
+			zoomRegions: [{ id: "z1", startMs: 0, endMs: 100, depth: 1 }],
+			clipRegions: [],
+			annotationRegions: [],
+			audioRegions: [],
+			webcamHiddenRegions,
+		});
+		expect(items.filter((item) => item.variant === "webcam-hidden")).toEqual([
+			{
+				id: "hide-0",
+				rowId: "row-webcam",
+				span: { start: 400, end: 900 },
+				label: "",
+				variant: "webcam-hidden",
+			},
+		]);
+		expect(
+			buildAllRegionSpans({
+				zoomRegions: [],
+				clipRegions: [],
+				audioRegions: [],
+				webcamHiddenRegions,
+			}),
+		).toEqual([{ id: "hide-0", start: 400, end: 900, rowId: "row-webcam" }]);
+		// A hide span never leaves its lane, whatever row the pointer drops it on.
+		expect(resolveDropRowId("hide-0", "row-zoom", items)).toBe("row-webcam");
+	});
+
 	it("keeps items in their domain rows during dnd", () => {
 		const items = [
 			{

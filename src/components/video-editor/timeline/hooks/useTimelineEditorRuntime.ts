@@ -13,7 +13,12 @@ import type {
 	ZoomFocus,
 	ZoomRegion,
 } from "../../types";
-import type { ClipSequenceSpan, TimelineShortcutBindings } from "../core/timelineTypes";
+import { resolveWebcamHideSpanAtMs } from "../../webcamHiddenRanges";
+import type {
+	ClipSequenceSpan,
+	TimelineRegion,
+	TimelineShortcutBindings,
+} from "../core/timelineTypes";
 import type { ZoomPresentationOptions } from "../core/zoomPresentation";
 import type { TimelineEditorHandle } from "../TimelineEditor";
 import { useTimelineAudioActions } from "./actions/useTimelineAudioActions";
@@ -59,6 +64,15 @@ interface UseTimelineEditorRuntimeParams {
 		type?: AnnotationRegion["type"],
 		placement?: Pick<AnnotationRegion, "position" | "size">,
 	) => void;
+	onMultipleAnnotationsAdded?: (
+		pieces: string[],
+		options: {
+			separateTracks: boolean;
+			baseTrack: number;
+			totalMs: number;
+			playheadSpan: Span;
+		},
+	) => void;
 	onAnnotationSpanChange?: (id: string, span: Span, trackIndex?: number) => void;
 	onAnnotationDelete?: (id: string) => void;
 	selectedAnnotationId?: string | null;
@@ -77,6 +91,9 @@ interface UseTimelineEditorRuntimeParams {
 	onCaptionAdded?: (span: Span) => void;
 	selectedCaptionId?: string | null;
 	onSelectCaption?: (id: string | null) => void;
+	webcamHiddenRegions: TimelineRegion[];
+	onWebcamHiddenSpanChange?: (id: string, span: Span) => void;
+	onWebcamHiddenAdded?: (span: Span) => void;
 	isMac: boolean;
 	keyShortcuts: TimelineShortcutBindings;
 	isTimelineFocusedRef: RefObject<boolean | null>;
@@ -113,6 +130,7 @@ export function useTimelineEditorRuntime({
 	onSelectClip,
 	annotationRegions,
 	onAnnotationAdded,
+	onMultipleAnnotationsAdded,
 	onAnnotationSpanChange,
 	onAnnotationDelete,
 	selectedAnnotationId,
@@ -131,6 +149,9 @@ export function useTimelineEditorRuntime({
 	onCaptionAdded,
 	selectedCaptionId,
 	onSelectCaption,
+	webcamHiddenRegions,
+	onWebcamHiddenSpanChange,
+	onWebcamHiddenAdded,
 	isMac,
 	keyShortcuts,
 	isTimelineFocusedRef,
@@ -215,6 +236,7 @@ export function useTimelineEditorRuntime({
 		speedRegions,
 		audioRegions,
 		captionCues,
+		webcamHiddenRegions,
 		onZoomSpanChange,
 		onTrimSpanChange,
 		onClipSpanChange,
@@ -222,6 +244,7 @@ export function useTimelineEditorRuntime({
 		onSpeedSpanChange,
 		onAudioSpanChange,
 		onCaptionSpanChange,
+		onWebcamHiddenSpanChange,
 	});
 
 	const addZoomAndClearGroup = useCallback(
@@ -254,6 +277,26 @@ export function useTimelineEditorRuntime({
 			onCaptionAdded,
 		});
 
+	const resolveWebcamHideSpan = useCallback(
+		(startMs: number) => resolveWebcamHideSpanAtMs(startMs, clipRegions, totalMs),
+		[clipRegions, totalMs],
+	);
+	const canHideWebcamAtMs = useCallback(
+		(startMs: number) => Boolean(onWebcamHiddenAdded && resolveWebcamHideSpan(startMs)),
+		[onWebcamHiddenAdded, resolveWebcamHideSpan],
+	);
+	const hideWebcamAtMs = useCallback(
+		(startMs: number) => {
+			const span = resolveWebcamHideSpan(startMs);
+			if (span) onWebcamHiddenAdded?.(span);
+		},
+		[onWebcamHiddenAdded, resolveWebcamHideSpan],
+	);
+	const handleHideWebcam = useCallback(
+		() => hideWebcamAtMs(currentTimeMs),
+		[hideWebcamAtMs, currentTimeMs],
+	);
+
 	const handleSplitClip = useCallback(() => {
 		if (!videoDuration || videoDuration === 0 || totalMs === 0 || !onClipSplit) {
 			return;
@@ -285,6 +328,28 @@ export function useTimelineEditorRuntime({
 		regions: { audio: audioRegions },
 		onAudioAdded,
 	});
+
+	const handleAddMultipleAnnotations = useCallback(
+		(pieces: string[], separateTracks: boolean, baseTrack: number) => {
+			if (!videoDuration || totalMs === 0 || !onMultipleAnnotationsAdded) return;
+			const defaultDuration = Math.min(defaultRegionDurationMs, totalMs);
+			if (defaultDuration <= 0) return;
+			const start = Math.max(0, Math.min(currentTimeMs, totalMs - defaultDuration));
+			onMultipleAnnotationsAdded(pieces, {
+				separateTracks,
+				baseTrack,
+				totalMs,
+				playheadSpan: { start, end: Math.min(start + defaultDuration, totalMs) },
+			});
+		},
+		[
+			videoDuration,
+			totalMs,
+			currentTimeMs,
+			defaultRegionDurationMs,
+			onMultipleAnnotationsAdded,
+		],
+	);
 
 	const handleAddAnnotation = useCallback(
 		(
@@ -354,13 +419,17 @@ export function useTimelineEditorRuntime({
 			trimStart: handleTrimStart,
 			trimEnd: handleTrimEnd,
 			addAnnotation: handleAddAnnotation,
+			addMultipleAnnotations: handleAddMultipleAnnotations,
 			addAudio: handleAddAudio,
+			hideWebcam: handleHideWebcam,
 			setTimelineZoomPosition,
 			keyframes,
 		}),
 		[
 			clearAllZooms,
+			handleHideWebcam,
 			handleAddAnnotation,
+			handleAddMultipleAnnotations,
 			handleAddAudio,
 			handleAddZoom,
 			handleSuggestZooms,
@@ -403,6 +472,8 @@ export function useTimelineEditorRuntime({
 		canPlaceCaptionAtMs,
 		addCaptionAtMs,
 		resolveCaptionSpanAtMs,
+		canHideWebcamAtMs,
+		handleHideWebcam,
 		handleAddZoom,
 		handleSuggestZooms,
 		onApplyAutoZooms,

@@ -1111,6 +1111,47 @@ describe("ModernVideoExporter native static-layout eligibility", () => {
 			),
 		).toBe("native-webcam-style-mismatch");
 	});
+	it.each([
+		["brightness", { brightness: 1.2 }],
+		["contrast", { contrast: 0.8 }],
+		["saturation", { saturation: 0 }],
+		["temperature", { temperature: -35 }],
+	])("uses the shared renderer for a %s-graded webcam on Metal", (_channel, grade) => {
+		const exporter = createExporter({
+			nativeMetalExport: true,
+			webcam: {
+				enabled: true,
+				sourcePath: "/Users/quri/webcam.mp4",
+				...grade,
+			},
+		});
+		Object.assign(window.electronAPI, { metalExportEnabled: true });
+		expect(
+			getNativeStaticLayoutSkipReasons(
+				exporterInternals(exporter).session,
+				exporterInternals(exporter).operations,
+				{ audioMode: "none" },
+				videoInfo,
+				60,
+			),
+		).toContain("unsupported-webcam-color-grade");
+	});
+	it("keeps an ungraded webcam on the native fast path", () => {
+		const exporter = createExporter({
+			nativeMetalExport: true,
+			webcam: { enabled: true, sourcePath: "/Users/quri/webcam.mp4" },
+		});
+		Object.assign(window.electronAPI, { metalExportEnabled: true });
+		expect(
+			getNativeStaticLayoutSkipReasons(
+				exporterInternals(exporter).session,
+				exporterInternals(exporter).operations,
+				{ audioMode: "none" },
+				videoInfo,
+				60,
+			),
+		).not.toContain("unsupported-webcam-color-grade");
+	});
 	it("uses the shared renderer for native speed timelines with a webcam", () => {
 		const speedRegions: SpeedRegion[] = [
 			{ id: "speed-1", startMs: 1000, endMs: 4000, speed: 1.5 },

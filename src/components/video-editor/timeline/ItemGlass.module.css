@@ -5,7 +5,8 @@
 .glassBlue,
 .glassCyan,
 .glassDarkGreen,
-.glassCaption {
+.glassCaption,
+.glassWebcamHidden {
 	transition:
 		background-color var(--ui-feedback),
 		border-color var(--ui-feedback);
@@ -144,6 +145,52 @@
 	z-index: 10;
 }
 
+/* A hide span is a hole in the camera, not a block of content, so it is drawn as
+   a cut-out: hatching behind a dashed outline, with no fill colour of its own. */
+.glassWebcamHidden {
+	position: relative;
+	background-color: rgb(255 255 255 / 5%);
+	background-image: repeating-linear-gradient(
+		-45deg,
+		rgb(255 255 255 / 16%) 0 2px,
+		transparent 2px 7px
+	);
+	border: 1px dashed rgb(255 255 255 / 45%);
+}
+
+.glassWebcamHidden:hover {
+	background-color: rgb(255 255 255 / 10%);
+	border-color: rgb(255 255 255 / 72%);
+}
+
+.glassWebcamHidden.selected {
+	border-style: solid;
+	border-color: #e5e7eb;
+	box-shadow: inset 0 0 0 1.5px rgb(229 231 235 / 70%);
+	z-index: 10;
+}
+
+.webcamHideGlyph {
+	color: rgb(255 255 255 / 80%);
+}
+
+/* The remove control only has room once the span is wide enough to hold both. */
+.webcamHideRemove {
+	opacity: 0;
+	transition: opacity var(--ui-feedback);
+}
+
+.glassWebcamHidden:hover .webcamHideRemove,
+.webcamHideRemove:focus-visible {
+	opacity: 1;
+}
+
+@container timeline-webcam-hidden (width < 54px) {
+	.webcamHideRemove {
+		display: none;
+	}
+}
+
 /* Pill resize handle — visible on hover */
 .zoomEndCap {
 	position: absolute;
@@ -235,6 +282,27 @@
 	box-shadow: inset 0 0 0 1.5px #ec4899;
 }
 
+:global(:root:not(.dark)) .glassWebcamHidden {
+	background-color: rgb(0 0 0 / 5%);
+	background-image: repeating-linear-gradient(
+		-45deg,
+		rgb(0 0 0 / 18%) 0 2px,
+		transparent 2px 7px
+	);
+	border-color: rgb(0 0 0 / 40%);
+}
+:global(:root:not(.dark)) .glassWebcamHidden:hover {
+	background-color: rgb(0 0 0 / 10%);
+	border-color: rgb(0 0 0 / 65%);
+}
+:global(:root:not(.dark)) .glassWebcamHidden.selected {
+	border-color: #374151;
+	box-shadow: inset 0 0 0 1.5px rgb(55 65 81 / 60%);
+}
+:global(:root:not(.dark)) .webcamHideGlyph {
+	color: rgb(0 0 0 / 70%);
+}
+
 :global(:root:not(.dark)) .zoomEndCap {
 	background: rgba(0, 0, 0, 0.5);
 }
@@ -253,7 +321,8 @@
 .glassBlue:hover .zoomEndCap,
 .glassCyan:hover .zoomEndCap,
 .glassDarkGreen:hover .zoomEndCap,
-.glassCaption:hover .zoomEndCap {
+.glassCaption:hover .zoomEndCap,
+.glassWebcamHidden:hover .zoomEndCap {
 	opacity: 1;
 }
 

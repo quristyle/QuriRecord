@@ -1,4 +1,19 @@
 {
+	"multiAnnotation": {
+		"confirm": "Añadir",
+		"description": "Pega tu texto y elige qué separa una anotación de la siguiente.",
+		"menuItem": "Varias anotaciones…",
+		"placeholder": "Una anotación por línea…",
+		"separateTracks": "Cada una en su propia pista",
+		"separator": "Separar por",
+		"separatorNewline": "Salto de línea",
+		"separatorPeriod": "Punto",
+		"separatorPipe": "Barra vertical",
+		"summarySeparate": "{{count}} anotaciones, cada una en su propia pista en el cabezal de reproducción.",
+		"summaryShared": "{{count}} anotaciones en una pista, repartidas por igual a lo largo de la línea de tiempo.",
+		"textLabel": "Texto de la anotación",
+		"title": "Añadir varias anotaciones"
+	},
 	"socials": "Redes sociales",
 	"projectRecovered": "Se recuperó la versión guardada anterior",
 	"aspectRatio": {

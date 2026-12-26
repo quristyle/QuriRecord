@@ -52,6 +52,8 @@ export default function TimelineCanvas({
 	sourceAudioTracks = [],
 	getSourceAudioTrackSettingsForClip,
 	showSourceAudioTrack = false,
+	webcamLaneEnabled = false,
+	onRemoveWebcamHidden,
 	onTrackCountChange,
 	liveSpanPreviewById,
 	liveHiddenItemIds,
@@ -240,8 +242,14 @@ export default function TimelineCanvas({
 		}
 		const sourceAudioRows = showSourceAudioTrack ? sourceAudioTracks.length : 0;
 		// Captions share the clip row, so only separate tracks consume panel height.
-		return 2 + sourceAudioRows + annotationRowIds.size + audioRowIds.size;
-	}, [items, showSourceAudioTrack, sourceAudioTracks.length]);
+		return (
+			2 +
+			(webcamLaneEnabled ? 1 : 0) +
+			sourceAudioRows +
+			annotationRowIds.size +
+			audioRowIds.size
+		);
+	}, [items, showSourceAudioTrack, sourceAudioTracks.length, webcamLaneEnabled]);
 	useLayoutEffect(() => {
 		onTrackCountChange?.(timelineRowCount);
 	}, [onTrackCountChange, timelineRowCount]);
@@ -359,6 +367,8 @@ export default function TimelineCanvas({
 					onZoomRowMouseDown={handleZoomRowMouseDown}
 					onZoomRowClick={handleZoomRowClick}
 					captionsEnabled={captionsEnabled}
+					webcamLaneEnabled={webcamLaneEnabled}
+					onRemoveWebcamHidden={onRemoveWebcamHidden}
 					canShowGhostCaption={canShowGhostCaption}
 					captionGhostStartMs={captionGhostStartMs}
 					captionGhostWidthPx={captionGhostWidthPx}

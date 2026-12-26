@@ -1,4 +1,19 @@
 {
+	"multiAnnotation": {
+		"confirm": "添加",
+		"description": "粘贴文本，并选择用什么字符分隔每条注释。",
+		"menuItem": "批量注释…",
+		"placeholder": "每行一条注释…",
+		"separateTracks": "每条各占一条轨道",
+		"separator": "分隔方式",
+		"separatorNewline": "换行",
+		"separatorPeriod": "句号",
+		"separatorPipe": "竖线",
+		"summarySeparate": "将在播放头处创建 {{count}} 条注释，每条各占一条轨道。",
+		"summaryShared": "将在一条轨道上创建 {{count}} 条注释，沿时间轴均匀分布。",
+		"textLabel": "注释文字",
+		"title": "批量添加注释"
+	},
 	"socials": "社交媒体",
 	"projectRecovered": "已恢复上一个保存的版本",
 	"aspectRatio": {

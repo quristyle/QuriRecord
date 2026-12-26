@@ -215,6 +215,16 @@
 		"webcamHorizontal": "水平",
 		"webcamVertical": "垂直",
 		"webcamMargin": "マージン",
+		"webcamColor": "色調",
+		"webcamBrightness": "明るさ",
+		"webcamContrast": "コントラスト",
+		"webcamSaturation": "彩度",
+		"webcamTemperature": "色温度",
+		"webcamCartoon": "マンガ風",
+		"webcamCartoonAmount": "強さ",
+		"webcamCartoonOutlineWidth": "線の太さ",
+		"webcamCartoonOutlineThreshold": "線のしきい値",
+		"webcamCartoonSkinTint": "肌の色味",
 		"webcamVideo": "ウェブカメラの動画",
 		"webcamSource": "ウェブカメラのソース",
 		"changeWebcamSource": "ソースを変更",
@@ -249,6 +259,11 @@
 		"settings": "設定",
 		"appearance": "外観",
 		"title": "編集ツール"
+	},
+	"webcam": {
+		"hideSpan": "ウェブカメラ非表示",
+		"showSpanAgain": "ここでウェブカメラを再表示",
+		"hideSpanAdd": "ここでウェブカメラを非表示"
 	},
 	"captions": {
 		"firstDownload": "初回は音声認識モデル {{size}} MB をダウンロードしてから字幕を生成します。",

@@ -471,6 +471,30 @@ describe("annotations across the canvas and imported webcam ranges", () => {
 			{ startMs: 1200, endMs: 2000 },
 		]);
 	});
+
+	it("keeps hide spans apart from footage ranges and leaves an untouched project alone", () => {
+		const authored = normalizeProjectEditor({
+			webcam: {
+				visibleRanges: [{ startMs: 0, endMs: 10_000 }],
+				hiddenRanges: [
+					{ startMs: 4000, endMs: 5000 },
+					{ startMs: 1000, endMs: 2000 },
+					{ startMs: 1800, endMs: 2400 },
+					{ startMs: 7000, endMs: 7000 },
+				],
+			} as never,
+		});
+		expect(authored.webcam.hiddenRanges).toEqual([
+			{ startMs: 1000, endMs: 2400 },
+			{ startMs: 4000, endMs: 5000 },
+		]);
+		expect(normalizeProjectEditor(authored).webcam).toEqual(authored.webcam);
+
+		const untouched = normalizeProjectEditor({ webcam: { sourcePath: null } as never });
+		expect(untouched.webcam).not.toHaveProperty("hiddenRanges", expect.anything());
+		expect(untouched.webcam.hiddenRanges).toBeUndefined();
+		expect(JSON.parse(JSON.stringify(untouched.webcam))).not.toHaveProperty("hiddenRanges");
+	});
 });
 
 it("discards inverted saved source bounds while preserving the in-point", () => {

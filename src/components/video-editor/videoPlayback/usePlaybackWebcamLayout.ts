@@ -1,6 +1,7 @@
 import type React from "react";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getWebcamShadowFilter } from "@/lib/exporter/shadowProfile";
+import { getWebcamToonTextureSize, WebcamToonPass } from "@/lib/exporter/webcamToonPass";
 import { getWebcamGlassRimPath, getWebcamGlassRimWidth } from "../glassRim";
 import {
 	DEFAULT_WEBCAM_REACT_TO_ZOOM,
@@ -8,6 +9,7 @@ import {
 	DEFAULT_WEBCAM_SHADOW,
 	DEFAULT_WEBCAM_SIZE,
 } from "../types";
+import { planWebcamImage } from "../webcamCartoon";
 import { getWebcamEdgeFeatherPixels } from "../webcamEdgeFeather";
 import {
 	getCropMatchedWebcamHeightPercent,
@@ -67,6 +69,10 @@ export function usePlaybackWebcamLayout(input: usePlaybackWebcamLayoutInput) {
 
 	// Retain only a completed frame from the current source while a seek decodes.
 	const renderedSourceRef = useRef<string | null>(null);
+	const webcamToonPassRef = useRef<WebcamToonPass | null>(null);
+	// A shader cannot touch a <video>, so the cartoon needs its own renderer. It
+	// arrives asynchronously; the flag redraws a paused preview once it is there.
+	const [webcamToonPassReady, setWebcamToonPassReady] = useState(false);
 
 	const webcamEnabled = webcam?.enabled ?? false;
 	const webcamShape = webcam?.shape ?? "squircle";
@@ -95,6 +101,38 @@ export function usePlaybackWebcamLayout(input: usePlaybackWebcamLayoutInput) {
 	const webcamCropRegion = webcam?.cropRegion;
 
 	const webcamMirror = webcam?.mirror ?? false;
+
+	const webcamImage = useMemo(
+		() => ({
+			plan: planWebcamImage(webcam),
+			// What the plain <video> wears while the toon pass is not drawing it.
+			colorFilter: planWebcamImage(webcam, { shader: false }).colorFilter,
+		}),
+		[webcam],
+	);
+	const webcamImagePlan = webcamImage.plan;
+	const webcamColorFilter = webcamImage.colorFilter;
+	const webcamCartooned = webcamImagePlan.toon !== null;
+
+	useEffect(() => {
+		if (!webcamCartooned) return;
+		let cancelled = false;
+		void WebcamToonPass.create().then((pass) => {
+			if (!pass) return;
+			if (cancelled) {
+				pass.destroy();
+				return;
+			}
+			webcamToonPassRef.current = pass;
+			setWebcamToonPassReady(true);
+		});
+		return () => {
+			cancelled = true;
+			webcamToonPassRef.current?.destroy();
+			webcamToonPassRef.current = null;
+			setWebcamToonPassReady(false);
+		};
+	}, [webcamCartooned]);
 
 	const webcamHeight = getCropMatchedWebcamHeightPercent(
 		webcamWidth,
@@ -236,34 +274,79 @@ export function usePlaybackWebcamLayout(input: usePlaybackWebcamLayoutInput) {
 				webcam?.previewFrame,
 				overlay.clientWidth,
 			);
+			const toonPass = webcamToonPassReady ? webcamToonPassRef.current : null;
+			const cartoonCamera = (source: HTMLVideoElement, outputResolution: number) => {
+				const plan = webcamImagePlan;
+				if (plan.toon === null || !toonPass) return null;
+				const texture = getWebcamToonTextureSize({
+					sourceWidth: source.videoWidth,
+					sourceHeight: source.videoHeight,
+					cropRegion: webcamCropRegion,
+					displayShortSide:
+						Math.min(scaledDimensions.width, scaledDimensions.height) *
+						outputResolution,
+				});
+				if (!texture) return null;
+				const canvas = toonPass.render({
+					source,
+					sourceWidth: source.videoWidth,
+					sourceHeight: source.videoHeight,
+					texture,
+					toon: { ...plan.toon, size: texture.size },
+				});
+				if (!canvas) return null;
+				// Typed "none": the shader already graded every sample it took.
+				const colorFilter: "none" = plan.colorFilter;
+				return {
+					source: canvas as CanvasImageSource,
+					sourceWidth: canvas.width,
+					sourceHeight: canvas.height,
+					colorFilter,
+					cartooned: true,
+				};
+			};
 			const video = webcamVideoRef.current;
-			if (!video || video.readyState < 2 || !webcamMediaSynchronized) {
+			const webcamReady = Boolean(video && video.readyState >= 2 && webcamMediaSynchronized);
+			if (!webcamReady) {
 				webcamMotionBlurRef.current.reset();
 			}
-			const blur =
-				video && video.readyState >= 2 && webcamMediaSynchronized
-					? webcamMotionBlurRef.current.render({
-							// Keep one renderer throughout playback, including tiny zoom steps
-							// and frames at rest, so edges/shadows never switch mid-animation.
-							renderStill:
-								edgeFeatherPx > 0 ||
-								(isPlayingRef.current && !isSeekingRef.current),
-							edgeFeatherPx,
-							layout: { x, y, ...scaledDimensions, radius: scaledRadius },
-							// Supersample small cameras even on standard-density displays.
-							resolution: Math.max(2, window.devicePixelRatio || 1),
-							shape: webcamShape,
-							timeMs: timelineTimeRef.current * 1000,
-							playing: isPlayingRef.current && !isSeekingRef.current,
-							amount: zoomMotionBlurRef.current,
-							source: video,
+			// Supersample small cameras even on standard-density displays.
+			const resolution = webcamReady ? Math.max(2, window.devicePixelRatio || 1) : 1;
+			const camera =
+				video && webcamReady
+					? (cartoonCamera(video, resolution) ?? {
+							source: video as CanvasImageSource,
 							sourceWidth: video.videoWidth,
 							sourceHeight: video.videoHeight,
-							cropRegion: webcamCropRegion,
-							mirror: webcamMirror,
-							shadow: webcamShadow,
+							colorFilter: webcamColorFilter,
+							cartooned: false,
 						})
 					: null;
+			const blur = camera
+				? webcamMotionBlurRef.current.render({
+						// Keep one renderer throughout playback, including tiny zoom steps
+						// and frames at rest, so edges/shadows never switch mid-animation.
+						// A cartooned camera only exists on this canvas, so it joins them.
+						renderStill:
+							edgeFeatherPx > 0 ||
+							camera.cartooned ||
+							(isPlayingRef.current && !isSeekingRef.current),
+						edgeFeatherPx,
+						colorFilter: camera.colorFilter,
+						layout: { x, y, ...scaledDimensions, radius: scaledRadius },
+						resolution,
+						shape: webcamShape,
+						timeMs: timelineTimeRef.current * 1000,
+						playing: isPlayingRef.current && !isSeekingRef.current,
+						amount: zoomMotionBlurRef.current,
+						source: camera.source,
+						sourceWidth: camera.sourceWidth,
+						sourceHeight: camera.sourceHeight,
+						cropRegion: webcamCropRegion,
+						mirror: webcamMirror,
+						shadow: webcamShadow,
+					})
+				: null;
 			if (blur && blurCanvas) {
 				if (blurCanvas.width !== blur.canvas.width) blurCanvas.width = blur.canvas.width;
 				if (blurCanvas.height !== blur.canvas.height)
@@ -314,6 +397,9 @@ export function usePlaybackWebcamLayout(input: usePlaybackWebcamLayoutInput) {
 			webcamMediaSynchronized,
 			webcamCropRegion,
 			webcamMirror,
+			webcamColorFilter,
+			webcamImagePlan,
+			webcamToonPassReady,
 			webcamBubbleRef,
 			webcamBlurCanvasRef,
 			webcamBubbleInnerRef,
@@ -353,6 +439,7 @@ export function usePlaybackWebcamLayout(input: usePlaybackWebcamLayoutInput) {
 		webcamTimeOffsetMs,
 		webcamCropRegion,
 		webcamMirror,
+		webcamColorFilter,
 		webcamHeight,
 		webcamCropPreviewContentStyle,
 		applyWebcamBubbleLayout,

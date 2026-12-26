@@ -1,10 +1,19 @@
 import { useI18n as useUiLocale } from "@/contexts/I18nContext";
 import "./EditorExportMenu.css";
+import { Tooltip } from "@heroui/react";
 import { motion, useReducedMotion } from "motion/react";
-import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+	type ReactNode,
+	type RefObject,
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import { Button } from "@/components/ui/button";
+import { DownloadSimple } from "@/components/ui/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { QuriRecordMark } from "@/components/ui/QuriRecordMark";
 import type { useI18n } from "@/contexts/I18nContext";
 import { useShortcuts } from "@/contexts/ShortcutsContext";
 import { captureProjectThumbnailCanvas } from "@/lib/projectThumbnailCanvas";
@@ -43,6 +52,42 @@ type Props = {
 	/** Set false while the dashboard is open so Ctrl/Cmd+E cannot open the menu behind it. */
 	exportShortcutEnabled?: boolean;
 };
+
+function ExportTooltip({ label, children }: { label: string; children: ReactNode }) {
+	const [open, setOpen] = useState(false);
+	const triggerRef = useRef<HTMLSpanElement>(null);
+	function showForTrigger(target: EventTarget) {
+		// React bubbles events from the portalled export menu through this wrapper.
+		const trigger = triggerRef.current;
+		if (
+			target instanceof Node &&
+			trigger?.contains(target) &&
+			!trigger.querySelector('[aria-expanded="true"]')
+		) {
+			setOpen(true);
+		}
+	}
+	return (
+		<Tooltip isOpen={open} onOpenChange={setOpen}>
+			<span
+				ref={triggerRef}
+				className="inline-flex"
+				onMouseEnter={(event) => showForTrigger(event.target)}
+				onMouseLeave={() => setOpen(false)}
+				onFocus={(event) => {
+					if (event.target.matches(":focus-visible")) showForTrigger(event.target);
+				}}
+				onBlur={() => setOpen(false)}
+				onPointerDown={() => setOpen(false)}
+			>
+				{children}
+			</span>
+			<Tooltip.Content triggerRef={triggerRef} placement="bottom" offset={8} className="z-50">
+				{label}
+			</Tooltip.Content>
+		</Tooltip>
+	);
+}
 
 export function EditorExportMenu(props: Props) {
 	const { t: uiText } = useUiLocale();
@@ -217,48 +262,48 @@ export function EditorExportMenu(props: Props) {
 
 	return (
 		<>
-			<Popover
-				open={publishMenuOpen}
-				onOpenChange={(open) => {
-					if (localExportInProgress) return;
-					if (open) handleOpenExportDropdown();
-					else setShowExportDropdown(false);
-				}}
-				modal={true}
-			>
-				<PopoverTrigger asChild>
-					<Button
-						type="button"
-						disabled={localExportInProgress || hasPendingExportSave}
-						className="inline-flex h-9 min-w-[104px] items-center justify-center gap-2 px-4.5"
-					>
-						<QuriRecordMark />
-						<span className="text-sm font-semibold tracking-tight">
-							{saveToDeviceLabel}
-						</span>
-					</Button>
-				</PopoverTrigger>
-				<PopoverContent
-					aria-label={saveToDeviceLabel}
-					align="end"
-					sideOffset={10}
-					className="publish-menu w-[360px] max-h-[inherit] overflow-hidden p-0"
+			<ExportTooltip label={saveToDeviceLabel}>
+				<Popover
+					open={publishMenuOpen}
+					onOpenChange={(open) => {
+						if (localExportInProgress) return;
+						if (open) handleOpenExportDropdown();
+						else setShowExportDropdown(false);
+					}}
+					modal={true}
 				>
-					<motion.div
-						initial={false}
-						animate={{ height: contentHeight ?? "auto" }}
-						transition={reducedMotion ? { duration: 0 } : uiSpring}
-						className="max-h-[inherit] overflow-hidden"
-					>
-						<div
-							ref={contentRef}
-							className="publish-menu-scroll max-h-[inherit] overflow-y-auto"
+					<PopoverTrigger asChild>
+						<Button
+							type="button"
+							disabled={localExportInProgress || hasPendingExportSave}
+							aria-label={saveToDeviceLabel}
+							className="inline-flex h-9 w-9 min-w-9 items-center justify-center p-0"
 						>
-							<div>{settingsForm}</div>
-						</div>
-					</motion.div>
-				</PopoverContent>
-			</Popover>
+							<DownloadSimple className="h-4 w-4" />
+						</Button>
+					</PopoverTrigger>
+					<PopoverContent
+						aria-label={saveToDeviceLabel}
+						align="end"
+						sideOffset={10}
+						className="publish-menu w-[360px] max-h-[inherit] overflow-hidden p-0"
+					>
+						<motion.div
+							initial={false}
+							animate={{ height: contentHeight ?? "auto" }}
+							transition={reducedMotion ? { duration: 0 } : uiSpring}
+							className="max-h-[inherit] overflow-hidden"
+						>
+							<div
+								ref={contentRef}
+								className="publish-menu-scroll max-h-[inherit] overflow-y-auto"
+							>
+								<div>{settingsForm}</div>
+							</div>
+						</motion.div>
+					</PopoverContent>
+				</Popover>
+			</ExportTooltip>
 			{showLocalExportCard && (
 				<EditorExportCard
 					t={t}

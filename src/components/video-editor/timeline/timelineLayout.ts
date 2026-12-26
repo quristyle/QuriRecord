@@ -5,14 +5,14 @@ export const TIMELINE_AXIS_HEIGHT_PX = 20;
     This cannot go lower without shrinking a drag target below 24px. */
 export const TIMELINE_ROW_MIN_HEIGHT_PX = 26;
 /** The height an expanded lane takes, the clip lane included. Blocks paint at
-    85% of it, so 44 leaves a 37px block: still well clear of the 24px floor,
-    and enough for the head thumbnail the filmstrip now draws. */
-export const TIMELINE_CLIP_ROW_HEIGHT_PX = 44;
+    85% of it, so 36 leaves a 30px block: still clear of the 24px floor, and
+    the shortest the filmstrip's head thumbnail stays legible at. */
+export const TIMELINE_CLIP_ROW_HEIGHT_PX = 36;
 export const TIMELINE_COMPACT_TRACK_LIMIT = 4;
 export const TIMELINE_PANEL_BOTTOM_PADDING_PX = 4;
-/** The axis plus a clip lane and two compact lanes (20 + 44 + 2 * 26 + 6 gaps
+/** The axis plus a clip lane and two compact lanes (20 + 36 + 2 * 26 + 6 gaps
     + 4 padding). Shorter than this the panel saves nothing a track can use. */
-export const TIMELINE_PANEL_FLOOR_PX = 126;
+export const TIMELINE_PANEL_FLOOR_PX = 118;
 
 function normalizeRowCount(rowCount: number) {
 	if (!Number.isFinite(rowCount)) {

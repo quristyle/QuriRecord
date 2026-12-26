@@ -215,6 +215,16 @@
 		"webcamHorizontal": "Horizontaal",
 		"webcamVertical": "Verticaal",
 		"webcamMargin": "Marge",
+		"webcamColor": "Kleur",
+		"webcamBrightness": "Helderheid",
+		"webcamContrast": "Contrast",
+		"webcamSaturation": "Verzadiging",
+		"webcamTemperature": "Kleurtemperatuur",
+		"webcamCartoon": "Cartoon",
+		"webcamCartoonAmount": "Sterkte",
+		"webcamCartoonOutlineWidth": "Lijndikte",
+		"webcamCartoonOutlineThreshold": "Lijndrempel",
+		"webcamCartoonSkinTint": "Huidtint",
 		"webcamVideo": "Webcamvideo",
 		"webcamSource": "Webcambron",
 		"changeWebcamSource": "Bron wijzigen",
@@ -249,6 +259,11 @@
 		"settings": "Instellingen",
 		"appearance": "Weergave",
 		"title": "Bewerkingsgereedschap"
+	},
+	"webcam": {
+		"hideSpan": "Webcam verborgen",
+		"showSpanAgain": "Webcam hier weer tonen",
+		"hideSpanAdd": "Webcam hier verbergen"
 	},
 	"captions": {
 		"firstDownload": "Bij het eerste gebruik wordt {{size}} MB aan spraakbestanden gedownload en daarna worden ondertitels gegenereerd.",

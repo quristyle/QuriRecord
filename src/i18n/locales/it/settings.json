@@ -215,6 +215,16 @@
 		"webcamHorizontal": "Orizzontale",
 		"webcamVertical": "Verticale",
 		"webcamMargin": "Margine",
+		"webcamColor": "Colore",
+		"webcamBrightness": "Luminosità",
+		"webcamContrast": "Contrasto",
+		"webcamSaturation": "Saturazione",
+		"webcamTemperature": "Temperatura",
+		"webcamCartoon": "Cartone animato",
+		"webcamCartoonAmount": "Intensità",
+		"webcamCartoonOutlineWidth": "Spessore linea",
+		"webcamCartoonOutlineThreshold": "Soglia linea",
+		"webcamCartoonSkinTint": "Tonalità pelle",
 		"webcamVideo": "Video della webcam",
 		"webcamSource": "Sorgente webcam",
 		"changeWebcamSource": "Cambia sorgente",
@@ -249,6 +259,11 @@
 		"settings": "Impostazioni",
 		"appearance": "Aspetto",
 		"title": "Strumenti di modifica"
+	},
+	"webcam": {
+		"hideSpan": "Webcam nascosta",
+		"showSpanAgain": "Mostra di nuovo la webcam qui",
+		"hideSpanAdd": "Nascondi la webcam qui"
 	},
 	"captions": {
 		"firstDownload": "Al primo utilizzo vengono scaricati {{size}} MB di file vocali, poi vengono generati i sottotitoli.",

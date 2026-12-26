@@ -1,4 +1,19 @@
 {
+	"multiAnnotation": {
+		"confirm": "Aggiungi",
+		"description": "Incolla il testo e scegli cosa separa un’annotazione dalla successiva.",
+		"menuItem": "Più annotazioni…",
+		"placeholder": "Un’annotazione per riga…",
+		"separateTracks": "Ognuna su una traccia propria",
+		"separator": "Dividi per",
+		"separatorNewline": "A capo",
+		"separatorPeriod": "Punto",
+		"separatorPipe": "Barra verticale",
+		"summarySeparate": "{{count}} annotazioni, ognuna su una traccia propria alla testina di riproduzione.",
+		"summaryShared": "{{count}} annotazioni su una traccia, distribuite in modo uniforme sulla timeline.",
+		"textLabel": "Testo dell’annotazione",
+		"title": "Aggiungi più annotazioni"
+	},
 	"socials": "Social",
 	"projectRecovered": "È stata recuperata la versione salvata precedente",
 	"aspectRatio": {

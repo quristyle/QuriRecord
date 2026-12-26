@@ -1,22 +1,27 @@
-import { Button, Card, Label, Separator, Switch, ToggleButton, Tooltip } from "@heroui/react";
+import { Card, Label, Switch, ToggleButton, Tooltip } from "@heroui/react";
 import type { ComponentProps, ReactNode } from "react";
 import { memo, useMemo, useRef, useState } from "react";
-import { Camera, ClosedCaptioning, Cursor, FrameCorners, Gear } from "@/components/ui/icons";
-import { SlidingHighlightGroup } from "@/components/ui/sliding-highlight";
+import { Camera, ClosedCaptioning, Cursor, FrameCorners } from "@/components/ui/icons";
 import { SlidingToggleButtonGroup } from "@/components/ui/toggle-group";
 import type { useI18n } from "@/contexts/I18nContext";
 import { useI18n as useUiLocale } from "@/contexts/I18nContext";
 import ExtensionManager from "../ExtensionManager";
-import type { useVideoEditorPresets } from "../presets/useVideoEditorPresets";
 import { SettingsPanel } from "../SettingsPanel";
 import type { EditorEffectSection } from "../types";
-import { EditorPresetMenu } from "./EditorPresetMenu";
 
 // The editor shell follows every playback tick. The active inspector only
 // needs to rerender when one of its values, callbacks or contexts changes.
 const InspectorPanel = memo(SettingsPanel);
 
-function IconRailTooltip({ label, children }: { label: string; children: ReactNode }) {
+function IconRailTooltip({
+	label,
+	placement = "left",
+	children,
+}: {
+	label: string;
+	placement?: "left" | "bottom";
+	children: ReactNode;
+}) {
 	const [open, setOpen] = useState(false);
 	const triggerRef = useRef<HTMLSpanElement>(null);
 	function showForTrigger(target: EventTarget) {
@@ -46,7 +51,12 @@ function IconRailTooltip({ label, children }: { label: string; children: ReactNo
 			>
 				{children}
 			</span>
-			<Tooltip.Content triggerRef={triggerRef} placement="left" offset={8} className="z-50">
+			<Tooltip.Content
+				triggerRef={triggerRef}
+				placement={placement}
+				offset={8}
+				className="z-50"
+			>
 				{label}
 			</Tooltip.Content>
 		</Tooltip>
@@ -55,11 +65,9 @@ function IconRailTooltip({ label, children }: { label: string; children: ReactNo
 
 type Props = {
 	panelContent?: ReactNode;
-	presets: ReturnType<typeof useVideoEditorPresets>;
 	t: ReturnType<typeof useI18n>["t"];
 	activeSection: EditorEffectSection;
 	setActiveSection: (section: EditorEffectSection) => void;
-	onOpenSettings: () => void;
 	settingsPanelProps: ComponentProps<typeof SettingsPanel>;
 };
 
@@ -67,10 +75,8 @@ export function EditorSidebar({
 	t,
 	activeSection,
 	setActiveSection,
-	onOpenSettings,
 	settingsPanelProps,
 	panelContent,
-	presets,
 }: Props) {
 	const { t: uiText } = useUiLocale();
 	const [advancedSections, setAdvancedSections] = useState<Record<string, boolean>>({});
@@ -102,67 +108,52 @@ export function EditorSidebar({
 	);
 	return (
 		<div className="col-start-2 row-start-1 flex min-h-0 pr-3">
-			<nav
-				aria-label={t("settings.sections.title", "Editor tools")}
-				className="relative z-10 flex w-16 shrink-0 flex-col items-center gap-3 overflow-y-auto py-2.5"
-			>
-				<SlidingToggleButtonGroup
-					previewSelection
-					orientation="vertical"
-					isDetached
-					className="w-full items-center gap-2"
-					selectionMode="single"
-					disallowEmptySelection
-					selectedKeys={panelContent ? [] : [activeSection]}
-					onSelectionChange={(keys) => {
-						const key = Array.from(keys)[0];
-						if (key) setActiveSection(key as EditorEffectSection);
-					}}
-				>
-					{sections.map((section) => (
-						<IconRailTooltip key={section.id} label={section.label}>
-							<ToggleButton
-								id={section.id}
-								variant="ghost"
-								isIconOnly
-								aria-label={section.label}
-							>
-								<section.icon
-									weight={
-										!panelContent && activeSection === section.id
-											? "fill"
-											: "regular"
-									}
-									className="size-5"
-								/>
-							</ToggleButton>
-						</IconRailTooltip>
-					))}
-				</SlidingToggleButtonGroup>
-				<SlidingHighlightGroup
-					items="button.button--ghost"
-					className="mt-auto flex flex-col items-center gap-2"
-				>
-					<IconRailTooltip label={t("editor.presets.label", "Presets")}>
-						<EditorPresetMenu t={t} presets={presets} />
-					</IconRailTooltip>
-					<Separator className="w-5" />
-					<IconRailTooltip label={uiText("ui.settings")}>
-						<Button
-							variant="ghost"
-							isIconOnly
-							aria-label={uiText("ui.settings")}
-							onPress={onOpenSettings}
-						>
-							<Gear weight="fill" className="size-5" aria-hidden="true" />
-						</Button>
-					</IconRailTooltip>
-				</SlidingHighlightGroup>
-			</nav>
 			<aside
 				aria-label={panelContent ? uiText("ui.clips") : undefined}
-				className="editor-inspector [--text-sm:0.8125rem] [--text-base:0.8125rem] flex w-[320px] min-h-0 flex-col"
+				className="editor-inspector [--text-sm:0.8125rem] [--text-base:0.8125rem] flex w-[320px] min-h-0 flex-col gap-2"
 			>
+				<nav
+					aria-label={t("settings.sections.title", "Editor tools")}
+					className="relative z-10 flex shrink-0 items-center px-1"
+				>
+					<SlidingToggleButtonGroup
+						previewSelection
+						orientation="horizontal"
+						isDetached
+						className="w-full items-center justify-between gap-1"
+						selectionMode="single"
+						disallowEmptySelection
+						selectedKeys={panelContent ? [] : [activeSection]}
+						onSelectionChange={(keys) => {
+							const key = Array.from(keys)[0];
+							if (key) setActiveSection(key as EditorEffectSection);
+						}}
+					>
+						{sections.map((section) => (
+							<IconRailTooltip
+								key={section.id}
+								label={section.label}
+								placement="bottom"
+							>
+								<ToggleButton
+									id={section.id}
+									variant="ghost"
+									isIconOnly
+									aria-label={section.label}
+								>
+									<section.icon
+										weight={
+											!panelContent && activeSection === section.id
+												? "fill"
+												: "regular"
+										}
+										className="size-5"
+									/>
+								</ToggleButton>
+							</IconRailTooltip>
+						))}
+					</SlidingToggleButtonGroup>
+				</nav>
 				<Card className="app-frame-surface min-h-0 flex-1 gap-0 overflow-hidden bg-surface p-0 shadow-sm">
 					{panelContent ?? (
 						<>

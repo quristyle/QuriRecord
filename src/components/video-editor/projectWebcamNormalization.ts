@@ -14,7 +14,36 @@ import {
 	WEBCAM_ROUNDNESS_VERSION,
 	type WebcamOverlaySettings,
 } from "./types";
+import { NEUTRAL_WEBCAM_CARTOON, type WebcamCartoon, WEBCAM_CARTOON_RANGE } from "./webcamCartoon";
+import {
+	NEUTRAL_WEBCAM_COLOR_GRADE,
+	type WebcamColorGrade,
+	WEBCAM_COLOR_GRADE_RANGE,
+} from "./webcamColorGrade";
+import { normalizeWebcamHiddenRanges } from "./webcamHiddenRanges";
 import { normalizeWebcamCropRegion } from "./webcamOverlay";
+
+// Absent stays absent: a project saved before colour grading keeps its shape on disk.
+function normalizeColorGradeChannel(
+	value: number | undefined,
+	channel: keyof WebcamColorGrade,
+): number | undefined {
+	if (!isFiniteNumber(value)) return undefined;
+	const { min, max } = WEBCAM_COLOR_GRADE_RANGE[channel];
+	const clamped = clamp(value, min, max);
+	return clamped === NEUTRAL_WEBCAM_COLOR_GRADE[channel] ? undefined : clamped;
+}
+
+// Absent stays absent here too: a project saved before the cartoon keeps its shape.
+function normalizeCartoonChannel(
+	value: number | undefined,
+	channel: keyof WebcamCartoon,
+): number | undefined {
+	if (!isFiniteNumber(value)) return undefined;
+	const { min, max } = WEBCAM_CARTOON_RANGE[channel];
+	const clamped = clamp(value, min, max);
+	return clamped === NEUTRAL_WEBCAM_CARTOON[channel] ? undefined : clamped;
+}
 
 export function normalizeProjectWebcam(editor: Partial<ProjectEditorState>): WebcamOverlaySettings {
 	const webcam: Partial<WebcamOverlaySettings> =
@@ -45,6 +74,7 @@ export function normalizeProjectWebcam(editor: Partial<ProjectEditorState>): Web
 					)
 					.map(({ startMs, endMs }) => ({ startMs, endMs }))
 			: undefined,
+		hiddenRanges: normalizeWebcamHiddenRanges(webcam.hiddenRanges),
 		enabled:
 			typeof webcam.enabled === "boolean" ? webcam.enabled : DEFAULT_WEBCAM_OVERLAY.enabled,
 		sourcePath: webcamSourcePath,
@@ -109,5 +139,19 @@ export function normalizeProjectWebcam(editor: Partial<ProjectEditorState>): Web
 			? Math.round(webcam.timeOffsetMs)
 			: DEFAULT_WEBCAM_TIME_OFFSET_MS,
 		margin: isFiniteNumber(webcam.margin) ? clamp(webcam.margin, 0, 96) : DEFAULT_WEBCAM_MARGIN,
+		brightness: normalizeColorGradeChannel(webcam.brightness, "brightness"),
+		contrast: normalizeColorGradeChannel(webcam.contrast, "contrast"),
+		saturation: normalizeColorGradeChannel(webcam.saturation, "saturation"),
+		temperature: normalizeColorGradeChannel(webcam.temperature, "temperature"),
+		cartoonAmount: normalizeCartoonChannel(webcam.cartoonAmount, "cartoonAmount"),
+		cartoonOutlineWidth: normalizeCartoonChannel(
+			webcam.cartoonOutlineWidth,
+			"cartoonOutlineWidth",
+		),
+		cartoonOutlineThreshold: normalizeCartoonChannel(
+			webcam.cartoonOutlineThreshold,
+			"cartoonOutlineThreshold",
+		),
+		cartoonPalette: normalizeCartoonChannel(webcam.cartoonPalette, "cartoonPalette"),
 	};
 }

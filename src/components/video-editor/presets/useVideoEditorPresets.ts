@@ -81,6 +81,7 @@ export function useVideoEditorPresets({
 			webcam: (({
 				sourcePath: _sourcePath,
 				visibleRanges: _visibleRanges,
+				hiddenRanges: _hiddenRanges,
 				loop: _loop,
 				...settings
 			}) => settings)(appearance.webcam),
@@ -140,6 +141,7 @@ export function useVideoEditorPresets({
 					...webcam,
 					sourcePath: current.sourcePath,
 					visibleRanges: current.visibleRanges,
+					hiddenRanges: current.hiddenRanges,
 					loop: current.loop,
 				}));
 			}

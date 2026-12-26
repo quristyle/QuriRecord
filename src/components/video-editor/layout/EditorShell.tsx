@@ -415,6 +415,8 @@ export function EditorShell(props: Props) {
 						handleRedo={history.handleRedo}
 						handleProjectNameSubmit={saveActions.handleProjectNameSubmit}
 						closeProjectNameEditor={saveActions.closeProjectNameEditor}
+						presets={presets}
+						onOpenSettings={() => setAppSettingsOpen(true)}
 						exportSettings={exportSettings}
 						exportSession={exportSession}
 						exportDimensions={exportDimensions}
@@ -482,7 +484,6 @@ export function EditorShell(props: Props) {
 					>
 						<div className="editor-workspace relative z-10 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] pt-3">
 							<EditorSidebar
-								presets={presets}
 								panelContent={
 									library.open ? (
 										<RecordingLibraryPanel
@@ -497,7 +498,6 @@ export function EditorShell(props: Props) {
 								t={t}
 								activeSection={ui.activeEffectSection}
 								setActiveSection={selectInspectorSection}
-								onOpenSettings={() => setAppSettingsOpen(true)}
 								settingsPanelProps={{
 									...settingsPanelProps,
 									wallpaperGalleryEnabled:
@@ -564,6 +564,7 @@ export function EditorShell(props: Props) {
 								timelineRef={ui.timelineRef}
 								onTimelineZoomPositionChange={setTimelineZoomPosition}
 								timeline={timeline}
+								appearance={appearance}
 								projection={projection}
 								playback={playback}
 								audio={audio}

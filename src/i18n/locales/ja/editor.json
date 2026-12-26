@@ -1,4 +1,19 @@
 {
+	"multiAnnotation": {
+		"confirm": "追加",
+		"description": "テキストを貼り付け、注釈の区切りに使う文字を選んでください。",
+		"menuItem": "複数の注釈…",
+		"placeholder": "1行に1つの注釈…",
+		"separateTracks": "それぞれ別のトラックに作る",
+		"separator": "区切り文字",
+		"separatorNewline": "改行",
+		"separatorPeriod": "句点",
+		"separatorPipe": "縦棒",
+		"summarySeparate": "{{count}} 件の注釈を、再生位置にそれぞれ別のトラックで作成します。",
+		"summaryShared": "{{count}} 件の注釈を 1 つのトラックに、タイムライン全体へ均等に配置します。",
+		"textLabel": "注釈のテキスト",
+		"title": "注釈をまとめて追加"
+	},
 	"socials": "SNS",
 	"projectRecovered": "以前に保存したバージョンを復元しました",
 	"aspectRatio": {

@@ -215,6 +215,16 @@
 		"webcamHorizontal": "Horizontal",
 		"webcamVertical": "Vertical",
 		"webcamMargin": "Margen",
+		"webcamColor": "Color",
+		"webcamBrightness": "Brillo",
+		"webcamContrast": "Contraste",
+		"webcamSaturation": "Saturación",
+		"webcamTemperature": "Temperatura",
+		"webcamCartoon": "Dibujo animado",
+		"webcamCartoonAmount": "Intensidad",
+		"webcamCartoonOutlineWidth": "Grosor de línea",
+		"webcamCartoonOutlineThreshold": "Umbral de línea",
+		"webcamCartoonSkinTint": "Tono de piel",
 		"webcamVideo": "Vídeo de cámara web",
 		"webcamSource": "Origen de la cámara",
 		"changeWebcamSource": "Cambiar origen",
@@ -249,6 +259,11 @@
 		"settings": "Ajustes",
 		"appearance": "Apariencia",
 		"title": "Herramientas de edición"
+	},
+	"webcam": {
+		"hideSpan": "Cámara oculta",
+		"showSpanAgain": "Volver a mostrar la cámara aquí",
+		"hideSpanAdd": "Ocultar la cámara aquí"
 	},
 	"captions": {
 		"firstDownload": "El primer uso descarga {{size}} MB de archivos de voz y luego genera los subtítulos.",

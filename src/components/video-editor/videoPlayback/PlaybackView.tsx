@@ -63,6 +63,7 @@ export type PlaybackViewInput = Pick<
 	| "webcamVideoDimensions"
 	| "webcamMediaSynchronized"
 	| "webcamMirror"
+	| "webcamColorFilter"
 	| "webcamCropPreviewContentStyle"
 	| "webcamVideoRef"
 	| "handleWebcamMediaReady"
@@ -129,6 +130,7 @@ export function PlaybackView(input: PlaybackViewInput) {
 		webcamVideoDimensions,
 		webcamMediaSynchronized,
 		webcamMirror,
+		webcamColorFilter,
 		webcamCropPreviewContentStyle,
 		webcamVideoRef,
 		handleWebcamMediaReady,
@@ -312,6 +314,7 @@ export function PlaybackView(input: PlaybackViewInput) {
 												playsInline
 												preload="auto"
 												aria-hidden="true"
+												style={{ filter: webcamColorFilter }}
 												onLoadedMetadata={handleWebcamMediaReady}
 												onLoadedData={handleWebcamMediaReady}
 												onCanPlay={handleWebcamMediaReady}

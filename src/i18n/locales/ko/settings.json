@@ -215,6 +215,16 @@
 		"webcamHorizontal": "가로",
 		"webcamVertical": "세로",
 		"webcamMargin": "여백",
+		"webcamColor": "색상",
+		"webcamBrightness": "밝기",
+		"webcamContrast": "대비",
+		"webcamSaturation": "채도",
+		"webcamTemperature": "색온도",
+		"webcamCartoon": "만화",
+		"webcamCartoonAmount": "강도",
+		"webcamCartoonOutlineWidth": "선 굵기",
+		"webcamCartoonOutlineThreshold": "선 임계값",
+		"webcamCartoonSkinTint": "피부 색조",
 		"webcamVideo": "웹캠 동영상",
 		"webcamSource": "웹캠 소스",
 		"changeWebcamSource": "소스 변경",
@@ -249,6 +259,11 @@
 		"settings": "설정",
 		"appearance": "모양",
 		"title": "편집 도구"
+	},
+	"webcam": {
+		"hideSpan": "웹캠 숨김",
+		"showSpanAgain": "여기서 웹캠 다시 표시",
+		"hideSpanAdd": "여기서 웹캠 숨기기"
 	},
 	"captions": {
 		"firstDownload": "처음 사용하면 {{size}} MB의 음성 파일을 다운로드한 후 자막을 생성합니다.",

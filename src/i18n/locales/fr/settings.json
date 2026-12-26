@@ -215,6 +215,16 @@
 		"webcamHorizontal": "Horizontal",
 		"webcamVertical": "Vertical",
 		"webcamMargin": "Marge",
+		"webcamColor": "Couleur",
+		"webcamBrightness": "Luminosité",
+		"webcamContrast": "Contraste",
+		"webcamSaturation": "Saturation",
+		"webcamTemperature": "Température",
+		"webcamCartoon": "Dessin animé",
+		"webcamCartoonAmount": "Intensité",
+		"webcamCartoonOutlineWidth": "Épaisseur du trait",
+		"webcamCartoonOutlineThreshold": "Seuil du trait",
+		"webcamCartoonSkinTint": "Teinte de peau",
 		"webcamVideo": "Vidéo de webcam",
 		"webcamSource": "Source de la webcam",
 		"changeWebcamSource": "Changer de source",
@@ -249,6 +259,11 @@
 		"settings": "Paramètres",
 		"appearance": "Apparence",
 		"title": "Outils de montage"
+	},
+	"webcam": {
+		"hideSpan": "Webcam masquée",
+		"showSpanAgain": "Réafficher la webcam ici",
+		"hideSpanAdd": "Masquer la webcam ici"
 	},
 	"captions": {
 		"firstDownload": "La première utilisation télécharge {{size}} Mo de fichiers vocaux, puis génère les sous-titres.",

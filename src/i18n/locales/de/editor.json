@@ -1,4 +1,19 @@
 {
+	"multiAnnotation": {
+		"confirm": "Hinzufügen",
+		"description": "Füge deinen Text ein und wähle, was eine Anmerkung von der nächsten trennt.",
+		"menuItem": "Mehrere Anmerkungen…",
+		"placeholder": "Eine Anmerkung pro Zeile…",
+		"separateTracks": "Jede auf eine eigene Spur",
+		"separator": "Trennen nach",
+		"separatorNewline": "Zeilenumbruch",
+		"separatorPeriod": "Punkt",
+		"separatorPipe": "Senkrechter Strich",
+		"summarySeparate": "{{count}} Anmerkungen, jede auf einer eigenen Spur an der Abspielposition.",
+		"summaryShared": "{{count}} Anmerkungen auf einer Spur, gleichmäßig über die Zeitleiste verteilt.",
+		"textLabel": "Anmerkungstext",
+		"title": "Mehrere Anmerkungen hinzufügen"
+	},
 	"socials": "Social Media",
 	"projectRecovered": "Die zuvor gespeicherte Version wurde wiederhergestellt",
 	"aspectRatio": {

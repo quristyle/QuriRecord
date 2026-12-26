@@ -2,6 +2,7 @@ import type { Span } from "dnd-timeline";
 import { type Dispatch, type MutableRefObject, useMemo } from "react";
 import { useScopedT } from "@/contexts/I18nContext";
 import { groupMaskMatches, type MaskMatch } from "../annotations/detection";
+import { distributeAnnotationSpans } from "../annotations/multiAnnotationText";
 import {
 	type AnnotationCommand,
 	type AnnotationEdit,
@@ -63,6 +64,39 @@ export function useAnnotationRegionCommands({
 						...placement,
 					},
 				]);
+			},
+			/**
+			 * One pasted block becomes many annotations in a single history entry,
+			 * so undo takes the whole batch back rather than one piece at a time.
+			 */
+			handleMultipleAnnotationsAdded(
+				pieces: string[],
+				options: {
+					separateTracks: boolean;
+					baseTrack: number;
+					totalMs: number;
+					playheadSpan: Span;
+				},
+			) {
+				if (pieces.length === 0) return;
+				const spans = options.separateTracks
+					? pieces.map(() => ({
+							startMs: options.playheadSpan.start,
+							endMs: options.playheadSpan.end,
+						}))
+					: distributeAnnotationSpans(pieces.length, options.totalMs);
+				if (spans.length !== pieces.length) return;
+				insert(
+					pieces.map((content, index) => ({
+						startMs: spans[index].startMs,
+						endMs: spans[index].endMs,
+						type: "text" as AnnotationType,
+						trackIndex: options.separateTracks
+							? options.baseTrack + index
+							: options.baseTrack,
+						content,
+					})),
+				);
 			},
 			duplicateAnnotation(
 				region: AnnotationRegion,

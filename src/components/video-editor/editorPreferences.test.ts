@@ -831,11 +831,14 @@ describe("source-specific webcam metadata", () => {
 						...DEFAULT_EDITOR_PREFERENCES.webcam,
 						sourcePath: "/imported-webcam.mp4",
 						visibleRanges: [{ startMs: 1000, endMs: 2000 }],
+						hiddenRanges: [{ startMs: 1200, endMs: 1400 }],
 					},
 				} as never,
 			},
 		]);
 		expect(loadEditorPresets()[0].snapshot.webcam).not.toHaveProperty("visibleRanges");
+		// Hide spans belong to one recording, never to a reusable look.
+		expect(loadEditorPresets()[0].snapshot.webcam).not.toHaveProperty("hiddenRanges");
 		expect(loadEditorPresets()[0].snapshot.webcam).not.toHaveProperty("sourcePath");
 		expect(loadEditorPresets()[0].snapshot.webcam).toMatchObject({
 			shape: "circle",

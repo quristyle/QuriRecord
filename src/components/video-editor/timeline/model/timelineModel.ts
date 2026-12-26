@@ -11,7 +11,7 @@ import {
 	getClipSourceEndMs,
 	getClipSourceStartMs,
 } from "../../types";
-import { CAPTION_ROW_ID, CLIP_ROW_ID, ZOOM_ROW_ID } from "../core/constants";
+import { CAPTION_ROW_ID, CLIP_ROW_ID, WEBCAM_ROW_ID, ZOOM_ROW_ID } from "../core/constants";
 import {
 	getAnnotationTrackIndex,
 	getAnnotationTrackRowId,
@@ -20,7 +20,7 @@ import {
 	isAnnotationTrackRowId,
 	isAudioTrackRowId,
 } from "../core/rows";
-import type { TimelineRegionSpan, TimelineRenderItem } from "../core/timelineTypes";
+import type { TimelineRegion, TimelineRegionSpan, TimelineRenderItem } from "../core/timelineTypes";
 
 export function getAnnotationLabel(region: AnnotationRegion): string {
 	if (region.type === "text") {
@@ -53,8 +53,16 @@ export function buildTimelineItems(params: {
 	annotationRegions: AnnotationRegion[];
 	audioRegions: AudioRegion[];
 	captionCues?: CaptionCue[];
+	webcamHiddenRegions?: TimelineRegion[];
 }): TimelineRenderItem[] {
-	const { zoomRegions, clipRegions, annotationRegions, audioRegions, captionCues = [] } = params;
+	const {
+		zoomRegions,
+		clipRegions,
+		annotationRegions,
+		audioRegions,
+		captionCues = [],
+		webcamHiddenRegions = [],
+	} = params;
 	const zooms: TimelineRenderItem[] = zoomRegions.map((region, index) => ({
 		id: region.id,
 		rowId: ZOOM_ROW_ID,
@@ -118,7 +126,15 @@ export function buildTimelineItems(params: {
 		variant: "caption",
 	}));
 
-	return [...zooms, ...clips, ...annotations, ...audios, ...captions];
+	const webcamHidden: TimelineRenderItem[] = webcamHiddenRegions.map((region) => ({
+		id: region.id,
+		rowId: WEBCAM_ROW_ID,
+		span: { start: region.startMs, end: region.endMs },
+		label: "",
+		variant: "webcam-hidden",
+	}));
+
+	return [...zooms, ...clips, ...annotations, ...audios, ...captions, ...webcamHidden];
 }
 
 export function buildAllRegionSpans(params: {
@@ -127,6 +143,7 @@ export function buildAllRegionSpans(params: {
 	zoomRegions: ZoomRegion[];
 	clipRegions: ClipRegion[];
 	audioRegions: AudioRegion[];
+	webcamHiddenRegions?: TimelineRegion[];
 }): TimelineRegionSpan[] {
 	const { zoomRegions, clipRegions, audioRegions } = params;
 	const zooms = zoomRegions.map((r) => ({
@@ -163,6 +180,12 @@ export function buildAllRegionSpans(params: {
 			start: r.startMs,
 			end: r.endMs,
 			rowId: CAPTION_ROW_ID,
+		})),
+		...(params.webcamHiddenRegions ?? []).map((r) => ({
+			id: r.id,
+			start: r.startMs,
+			end: r.endMs,
+			rowId: WEBCAM_ROW_ID,
 		})),
 	];
 }

@@ -1,4 +1,19 @@
 {
+	"multiAnnotation": {
+		"confirm": "Thêm",
+		"description": "Dán văn bản của bạn và chọn ký tự ngăn cách giữa các chú thích.",
+		"menuItem": "Nhiều chú thích…",
+		"placeholder": "Mỗi dòng một chú thích…",
+		"separateTracks": "Mỗi chú thích một rãnh riêng",
+		"separator": "Tách theo",
+		"separatorNewline": "Xuống dòng",
+		"separatorPeriod": "Dấu chấm",
+		"separatorPipe": "Dấu gạch đứng",
+		"summarySeparate": "{{count}} chú thích, mỗi chú thích một rãnh riêng tại đầu phát.",
+		"summaryShared": "{{count}} chú thích trên một rãnh, trải đều trên dòng thời gian.",
+		"textLabel": "Nội dung chú thích",
+		"title": "Thêm nhiều chú thích"
+	},
 	"socials": "Mạng xã hội",
 	"projectRecovered": "Đã khôi phục bản lưu trước",
 	"aspectRatio": {

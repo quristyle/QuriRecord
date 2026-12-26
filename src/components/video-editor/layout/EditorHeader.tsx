@@ -2,7 +2,7 @@ import { Separator } from "@heroui/react";
 import { type FormEvent, type RefObject, useId, useLayoutEffect, useRef } from "react";
 import { useFocusRing } from "react-aria";
 import { Button } from "@/components/ui/button";
-import { House, ArrowCounterClockwise as Undo2 } from "@/components/ui/icons";
+import { Gear, House, ArrowCounterClockwise as Undo2 } from "@/components/ui/icons";
 import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import type { useI18n } from "@/contexts/I18nContext";
 import { useI18n as useUiLocale } from "@/contexts/I18nContext";
@@ -12,10 +12,12 @@ import type { useExportDimensions } from "../export/useExportDimensions";
 import type { useExportSession } from "../export/useExportSession";
 import type { useExportSettings } from "../export/useExportSettings";
 import type { useExportStatusViewModel } from "../export/useExportStatusViewModel";
+import type { useVideoEditorPresets } from "../presets/useVideoEditorPresets";
 import type { useProjectState } from "../state/useProjectState";
 import type { VideoPlaybackRef } from "../VideoPlayback";
 import { AppFrameHeader } from "./AppFrameHeader";
 import { EditorExportMenu } from "./EditorExportMenu";
+import { EditorPresetMenu } from "./EditorPresetMenu";
 
 type Props = {
 	t: ReturnType<typeof useI18n>["t"];
@@ -38,6 +40,8 @@ type Props = {
 	exportSession: ReturnType<typeof useExportSession>;
 	exportDimensions: ReturnType<typeof useExportDimensions>;
 	exportStatus: ReturnType<typeof useExportStatusViewModel>;
+	presets: ReturnType<typeof useVideoEditorPresets>;
+	onOpenSettings: () => void;
 	hasCaptionsForSidecar: boolean;
 	nvidiaCudaExportAvailable: boolean;
 	experimentalNvidiaCudaExport: boolean;
@@ -214,6 +218,20 @@ export function EditorHeader(props: Props) {
 						aria-label={t("common.actions.redo", "Redo")}
 					>
 						<Undo2 mirrored className="h-4 w-4" />
+					</Button>
+				</div>
+				<Separator orientation="vertical" className="h-5 shrink-0 self-center" />
+				<div className="flex items-center gap-1">
+					<EditorPresetMenu t={t} presets={props.presets} />
+					<Button
+						type="button"
+						variant="ghost"
+						onClick={props.onOpenSettings}
+						className="inline-flex h-9 w-9 min-w-9 items-center justify-center p-0"
+						title={uiText("ui.settings")}
+						aria-label={uiText("ui.settings")}
+					>
+						<Gear weight="fill" className="h-4 w-4" aria-hidden="true" />
 					</Button>
 				</div>
 				<Separator orientation="vertical" className="h-5 shrink-0 self-center" />

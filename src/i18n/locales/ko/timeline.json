@@ -44,6 +44,7 @@
 	"hints": {
 		"splitClip": "{{binding}} 키를 눌러 클립 분할",
 		"addAnnotation": "{{binding}} 키를 눌러 주석 추가",
-		"addAudio": "음악 아이콘을 클릭하여 오디오 추가"
+		"addAudio": "음악 아이콘을 클릭하여 오디오 추가",
+		"hideWebcam": "구간을 추가하면 웹캠이 숨겨집니다"
 	}
 }

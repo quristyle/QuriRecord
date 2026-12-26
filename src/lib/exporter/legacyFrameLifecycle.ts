@@ -32,6 +32,7 @@ export function destroy(
 		| "sourceRedaction"
 		| "cancelPendingMedia"
 		| "webcamMotionBlur"
+		| "webcamToonPass"
 		| "videoSprite"
 		| "videoTextureSource"
 		| "backgroundSprite"
@@ -67,6 +68,8 @@ export function destroy(
 	context.cancelPendingMedia();
 	context.sourceRedaction.dispose();
 	context.webcamMotionBlur.destroy();
+	context.webcamToonPass?.destroy();
+	context.webcamToonPass = null;
 	if (context.videoSprite) {
 		const videoTexture = context.videoSprite.texture;
 		context.videoSprite.destroy({ texture: false, textureSource: false });
