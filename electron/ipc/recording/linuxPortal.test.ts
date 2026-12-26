@@ -16,6 +16,9 @@ const mocks = vi.hoisted(() => ({
 	discardRecordingFiles: vi.fn(),
 }));
 
+vi.mock("../constants", () => ({
+	LINUX_PORTAL_RESTORE_TOKEN_FILE: "/tmp/portal-restore-token",
+}));
 vi.mock("../paths/binaries", () => ({
 	getLinuxPortalCaptureBinaryPath: () => mocks.binaryPath,
 }));
