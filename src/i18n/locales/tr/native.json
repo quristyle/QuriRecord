@@ -67,5 +67,6 @@
 	"replacementRecording": "Kayıt",
 	"relinkRecordingInvalid": "Okunabilir bir video kaydı seçin.",
 	"relinkRecordingTooShort": "Bu kayıt kaydedilen düzenlemeler için çok kısa.",
-	"relinkProjectChanged": "Kayıt aranırken proje değişti. Tekrar deneyin."
+	"relinkProjectChanged": "Kayıt aranırken proje değişti. Tekrar deneyin.",
+	"portalPickerHint": "Kaydı başlattığında sistem seçicisinde bir ekran ya da pencere seç. Yalnızca bir bölümünü tutmak için düzenleyicide kırp."
 }

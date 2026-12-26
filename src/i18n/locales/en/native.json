@@ -67,5 +67,6 @@
 	"replacementRecording": "Recording",
 	"relinkRecordingInvalid": "Choose a readable video recording.",
 	"relinkRecordingTooShort": "This recording is too short for the saved edits.",
-	"relinkProjectChanged": "The project changed while locating its recording. Try again."
+	"relinkProjectChanged": "The project changed while locating its recording. Try again.",
+	"portalPickerHint": "Choose a screen or window in the system picker when you start recording. To keep part of it, crop in the editor."
 }

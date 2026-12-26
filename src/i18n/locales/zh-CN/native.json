@@ -67,5 +67,6 @@
 	"replacementRecording": "录制文件",
 	"relinkRecordingInvalid": "请选择可读取的视频录制文件。",
 	"relinkRecordingTooShort": "此录制文件太短，无法应用已保存的编辑。",
-	"relinkProjectChanged": "查找录制文件期间项目已更改。请重试。"
+	"relinkProjectChanged": "查找录制文件期间项目已更改。请重试。",
+	"portalPickerHint": "开始录制时在系统选择器中选择屏幕或窗口。只想保留其中一部分，就在编辑器里裁剪。"
 }

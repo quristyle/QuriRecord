@@ -1,4 +1,5 @@
 import { ipcMain } from "electron";
+import { nativeT } from "../../nativeI18n";
 import type { SourceListPickResult } from "../../sourceListPicker";
 import {
 	closeCapturePickerWindows,
@@ -87,7 +88,7 @@ export function registerCapturePickerHandlers({
 			return {
 				success: true,
 				source,
-				message: "Choose a screen or window in the system picker when you start recording.",
+				message: nativeT("portalPickerHint"),
 			};
 		}
 
