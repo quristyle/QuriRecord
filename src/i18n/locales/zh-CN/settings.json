@@ -599,7 +599,13 @@
 		"reviewSetup": "检查权限设置",
 		"allowMicrophone": "允许麦克风",
 		"allowCamera": "允许摄像头",
-		"requestFailed": "无法请求访问权限。请重试或在系统设置中允许访问。"
+		"requestFailed": "无法请求访问权限。请重试或在系统设置中允许访问。",
+		"inputDevices": "点击识别",
+		"inputDevicesDescription": "读取鼠标按键，让缩放和点击特效跟随你的点击。这会把你的账户加入 input 组，此后你运行的每个程序都能读取输入设备。",
+		"inputDevicesRelogin": "你的账户已在 input 组中。注销后重新登录，点击才会被读取。",
+		"inputDevicesFailed": "未能获得权限。请重试，或自行把账户加入 input 组。",
+		"allowInputDevices": "允许读取点击",
+		"allowing": "正在允许…"
 	},
 	"cloudUsage": {
 		"label": "云端用量",

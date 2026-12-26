@@ -1,5 +1,6 @@
 import { app, desktopCapturer, ipcMain, shell, systemPreferences } from "electron";
 import { isTrustedRenderer } from "../../trustedRenderer";
+import { grantLinuxInputAccess, readLinuxInputAccess } from "../cursor/linuxInputAccess";
 import { getMacPrivacySettingsUrl } from "../utils";
 import {
 	dismissPermissionAccessory,
@@ -113,6 +114,25 @@ export function registerPermissionHandlers() {
 			trusted: systemPreferences.isTrustedAccessibilityClient(true),
 			prompted: true,
 		};
+	});
+
+	ipcMain.handle("get-linux-input-access", async () => {
+		try {
+			return { success: true, ...(await readLinuxInputAccess()) };
+		} catch (error) {
+			console.error("Failed to read input device access:", error);
+			return { success: false, error: String(error) };
+		}
+	});
+
+	ipcMain.handle("request-linux-input-access", async (event) => {
+		if (!isTrustedRenderer(event)) return { success: false, error: "untrusted" };
+		try {
+			return await grantLinuxInputAccess();
+		} catch (error) {
+			console.error("Failed to add the account to the input group:", error);
+			return { success: false, error: String(error) };
+		}
 	});
 
 	ipcMain.handle("get-screen-recording-permission-status", () => {

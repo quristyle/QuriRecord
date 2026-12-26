@@ -599,7 +599,13 @@
 		"reviewSetup": "권한 설정 검토",
 		"allowMicrophone": "마이크 허용",
 		"allowCamera": "카메라 허용",
-		"requestFailed": "접근 권한을 요청할 수 없습니다. 다시 시도하거나 시스템 설정에서 허용하세요."
+		"requestFailed": "접근 권한을 요청할 수 없습니다. 다시 시도하거나 시스템 설정에서 허용하세요.",
+		"inputDevices": "클릭 인식",
+		"inputDevicesDescription": "마우스 버튼을 읽어 줌과 클릭 효과가 클릭을 따라가게 합니다. 이 계정을 input 그룹에 넣으며, 그 뒤로는 이 계정으로 실행하는 모든 프로그램이 입력 장치를 읽을 수 있습니다.",
+		"inputDevicesRelogin": "계정이 input 그룹에 들어갔습니다. 다시 로그인하면 클릭이 잡힙니다.",
+		"inputDevicesFailed": "권한을 얻지 못했습니다. 다시 시도하거나 직접 input 그룹에 계정을 추가하세요.",
+		"allowInputDevices": "클릭 읽기 허용",
+		"allowing": "허용하는 중…"
 	},
 	"cloudUsage": {
 		"label": "클라우드 사용량",

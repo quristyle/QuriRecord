@@ -800,6 +800,12 @@ contextBridge.exposeInMainWorld("electronAPI", {
 	getAccessibilityPermissionStatus: () => {
 		return ipcRenderer.invoke("get-accessibility-permission-status");
 	},
+	getLinuxInputAccess: () => {
+		return ipcRenderer.invoke("get-linux-input-access");
+	},
+	requestLinuxInputAccess: () => {
+		return ipcRenderer.invoke("request-linux-input-access");
+	},
 	requestAccessibilityPermission: () => {
 		return invokeWithDiagnostics("request-accessibility-permission");
 	},

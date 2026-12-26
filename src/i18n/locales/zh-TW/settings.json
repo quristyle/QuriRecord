@@ -599,7 +599,13 @@
 		"reviewSetup": "檢查權限設定",
 		"allowMicrophone": "允許麥克風",
 		"allowCamera": "允許相機",
-		"requestFailed": "無法要求存取權限。請再試一次或在系統設定中允許存取。"
+		"requestFailed": "無法要求存取權限。請再試一次或在系統設定中允許存取。",
+		"inputDevices": "點擊辨識",
+		"inputDevicesDescription": "讀取滑鼠按鍵，讓縮放與點擊特效跟著你的點擊。這會把你的帳戶加入 input 群組，之後你執行的每個程式都能讀取輸入裝置。",
+		"inputDevicesRelogin": "你的帳戶已在 input 群組中。登出後再登入，點擊才會被讀到。",
+		"inputDevicesFailed": "未能取得權限。請重試，或自行把帳戶加入 input 群組。",
+		"allowInputDevices": "允許讀取點擊",
+		"allowing": "正在允許…"
 	},
 	"cloudUsage": {
 		"label": "雲端用量",

@@ -22,6 +22,13 @@ export function RecordingPermissionsSettings() {
 	const [opening, setOpening] = useState<Permission>();
 	const [error, setError] = useState<string>();
 	const [actionError, setActionError] = useState<{ permission: Permission; message: string }>();
+	// Linux only: clicks come from the input devices, which a group guards.
+	const [inputAccess, setInputAccess] = useState<{
+		readable: boolean;
+		pendingRelogin: boolean;
+	}>();
+	const [inputBusy, setInputBusy] = useState(false);
+	const [inputError, setInputError] = useState<string>();
 	const refresh = useCallback(async () => {
 		if (!mounted.current) return;
 		if (pending.current) {
@@ -35,6 +42,22 @@ export function RecordingPermissionsSettings() {
 				refreshQueued.current = false;
 				try {
 					const mac = (await window.electronAPI.getPlatform()) === "darwin";
+					try {
+						const access =
+							typeof window.electronAPI.getLinuxInputAccess === "function"
+								? await window.electronAPI.getLinuxInputAccess()
+								: null;
+						setInputAccess(
+							access?.success && access.supported
+								? {
+										readable: access.readable === true,
+										pendingRelogin: access.pendingRelogin === true,
+									}
+								: undefined,
+						);
+					} catch {
+						setInputAccess(undefined);
+					}
 					const values: PermissionSnapshot["values"] = {};
 					let failed = false;
 					const results = await Promise.allSettled([
@@ -164,6 +187,26 @@ export function RecordingPermissionsSettings() {
 				await refresh();
 				if (mounted.current) setOpening(undefined);
 			}
+		}
+	};
+
+	const requestInputAccess = async () => {
+		setInputBusy(true);
+		setInputError(undefined);
+		try {
+			const result = await window.electronAPI.requestLinuxInputAccess();
+			if (!result.success && !result.cancelled) throw new Error(result.error);
+		} catch {
+			if (mounted.current)
+				setInputError(
+					t(
+						"settings.permissions.inputDevicesFailed",
+						"Could not get access. Try again, or add your account to the input group yourself.",
+					),
+				);
+		} finally {
+			if (mounted.current) setInputBusy(false);
+			await refresh();
 		}
 	};
 
@@ -338,6 +381,68 @@ export function RecordingPermissionsSettings() {
 						);
 					})}
 			</div>
+			{inputAccess && (
+				<div className="settings-group">
+					<div className="settings-item">
+						<SettingsRow
+							title={t("settings.permissions.inputDevices", "Click detection")}
+							description={t(
+								"settings.permissions.inputDevicesDescription",
+								"Read mouse buttons, so zoom and click effects follow your clicks. This adds your account to the input group, and every program you run can then read input devices.",
+							)}
+							help={t(
+								"settings.permissions.inputDevicesDescription",
+								"Read mouse buttons, so zoom and click effects follow your clicks. This adds your account to the input group, and every program you run can then read input devices.",
+							)}
+						>
+							<div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1.5">
+								<span
+									role="status"
+									aria-live="polite"
+									className={`flex items-center gap-1.5 text-xs font-medium ${inputAccess.readable ? "text-success" : "text-muted"}`}
+								>
+									{inputAccess.readable ? (
+										<CheckCircle aria-hidden size={15} />
+									) : (
+										<WarningCircle aria-hidden size={15} />
+									)}
+									{inputAccess.readable
+										? t("settings.permissions.allowed", "Allowed")
+										: t("settings.permissions.required", "Required")}
+								</span>
+								{!inputAccess.readable && !inputAccess.pendingRelogin && (
+									<Button
+										variant="secondary"
+										size="sm"
+										disabled={inputBusy || busy}
+										onClick={() => void requestInputAccess()}
+									>
+										{inputBusy
+											? t("settings.permissions.allowing", "Allowing…")
+											: t(
+													"settings.permissions.allowInputDevices",
+													"Allow clicks",
+												)}
+									</Button>
+								)}
+							</div>
+						</SettingsRow>
+						{inputAccess.pendingRelogin && (
+							<p className="settings-row-note text-muted">
+								{t(
+									"settings.permissions.inputDevicesRelogin",
+									"Your account is in the input group. Sign out and back in to let clicks through.",
+								)}
+							</p>
+						)}
+						{inputError && (
+							<p role="alert" className="settings-row-note text-danger">
+								{inputError}
+							</p>
+						)}
+					</div>
+				</div>
+			)}
 			{error && (
 				<p role="alert" className="text-xs text-danger">
 					{error}

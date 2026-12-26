@@ -599,7 +599,13 @@
 		"reviewSetup": "Xem lại cách cấp quyền",
 		"allowMicrophone": "Cho phép dùng micrô",
 		"allowCamera": "Cho phép dùng camera",
-		"requestFailed": "Không yêu cầu được quyền. Hãy thử lại hoặc bật quyền trong Cài đặt hệ thống."
+		"requestFailed": "Không yêu cầu được quyền. Hãy thử lại hoặc bật quyền trong Cài đặt hệ thống.",
+		"inputDevices": "Nhận diện cú nhấp",
+		"inputDevicesDescription": "Đọc các nút chuột để thu phóng và hiệu ứng nhấp đi theo cú nhấp của bạn. Việc này thêm tài khoản của bạn vào nhóm input, và từ đó mọi chương trình bạn chạy đều có thể đọc thiết bị nhập.",
+		"inputDevicesRelogin": "Tài khoản của bạn đã ở trong nhóm input. Hãy đăng xuất rồi đăng nhập lại để các cú nhấp được ghi nhận.",
+		"inputDevicesFailed": "Không lấy được quyền truy cập. Hãy thử lại hoặc tự thêm tài khoản vào nhóm input.",
+		"allowInputDevices": "Cho phép cú nhấp",
+		"allowing": "Đang cho phép…"
 	},
 	"cloudUsage": {
 		"label": "Mức sử dụng Cloud",

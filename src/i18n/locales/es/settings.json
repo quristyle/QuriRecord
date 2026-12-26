@@ -599,7 +599,13 @@
 		"reviewSetup": "Revisar la configuración de permisos",
 		"allowMicrophone": "Permitir micrófono",
 		"allowCamera": "Permitir cámara",
-		"requestFailed": "No se pudo solicitar acceso. Inténtalo de nuevo o habilita el acceso en Ajustes del Sistema."
+		"requestFailed": "No se pudo solicitar acceso. Inténtalo de nuevo o habilita el acceso en Ajustes del Sistema.",
+		"inputDevices": "Detección de clics",
+		"inputDevicesDescription": "Lee los botones del ratón para que el zoom y los efectos de clic sigan tus clics. Añade tu cuenta al grupo input, y a partir de ahí cualquier programa que ejecutes podrá leer los dispositivos de entrada.",
+		"inputDevicesRelogin": "Tu cuenta ya está en el grupo input. Cierra la sesión y vuelve a entrar para que lleguen los clics.",
+		"inputDevicesFailed": "No se pudo obtener el acceso. Inténtalo de nuevo o añade tu cuenta al grupo input tú mismo.",
+		"allowInputDevices": "Permitir clics",
+		"allowing": "Permitiendo…"
 	},
 	"cloudUsage": {
 		"label": "Uso de la nube",

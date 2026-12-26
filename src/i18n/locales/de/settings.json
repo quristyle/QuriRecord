@@ -599,7 +599,13 @@
 		"reviewSetup": "Berechtigungseinrichtung prüfen",
 		"allowMicrophone": "Mikrofon erlauben",
 		"allowCamera": "Kamera erlauben",
-		"requestFailed": "Zugriff konnte nicht angefordert werden. Versuche es erneut oder erlaube ihn in den Systemeinstellungen."
+		"requestFailed": "Zugriff konnte nicht angefordert werden. Versuche es erneut oder erlaube ihn in den Systemeinstellungen.",
+		"inputDevices": "Klickerkennung",
+		"inputDevicesDescription": "Liest die Maustasten, damit Zoom und Klickeffekte deinen Klicks folgen. Dein Konto kommt dafür in die Gruppe input, und jedes Programm, das du startest, kann dann Eingabegeräte lesen.",
+		"inputDevicesRelogin": "Dein Konto ist in der Gruppe input. Melde dich ab und wieder an, damit Klicks ankommen.",
+		"inputDevicesFailed": "Zugriff nicht erhalten. Versuche es erneut oder füge dein Konto selbst der Gruppe input hinzu.",
+		"allowInputDevices": "Klicks erlauben",
+		"allowing": "Wird erlaubt…"
 	},
 	"cloudUsage": {
 		"label": "Cloud-Nutzung",

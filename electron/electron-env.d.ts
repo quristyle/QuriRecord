@@ -784,6 +784,19 @@ interface Window {
 			prompted: boolean;
 			error?: string;
 		}>;
+		getLinuxInputAccess: () => Promise<{
+			success: boolean;
+			supported?: boolean;
+			readable?: boolean;
+			pendingRelogin?: boolean;
+			error?: string;
+		}>;
+		requestLinuxInputAccess: () => Promise<{
+			success: boolean;
+			pendingRelogin?: boolean;
+			cancelled?: boolean;
+			error?: string;
+		}>;
 		getScreenRecordingPermissionStatus: () => Promise<{
 			success: boolean;
 			status: string;
