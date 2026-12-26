@@ -536,7 +536,10 @@
 		"trayDescription": "De opnamebediening blijft beschikbaar in het systeemvak en op het scherm.",
 		"hideDockDependency": "Schakel ‘QuriRecord in het Dock tonen’ in om deze optie te gebruiken.",
 		"hideTaskbarDependency": "Schakel ‘QuriRecord op de taakbalk tonen’ in om deze optie te gebruiken.",
-		"behavior": "Appgedrag"
+		"behavior": "Appgedrag",
+		"linuxX11": "Vensters via XWayland tonen",
+		"linuxX11Description": "Op Wayland bepaalt de werkomgeving waar vensters komen. Via XWayland blijven de opnameknoppen onderaan het scherm staan en kun je ze verslepen, net als op Windows.",
+		"linuxX11Restart": "Start QuriRecord opnieuw om dit toe te passen."
 	},
 	"appPreferences": {
 		"folderUnavailable": "De maplocatie is niet beschikbaar.",

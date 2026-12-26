@@ -536,7 +536,10 @@
 		"trayDescription": "녹화 컨트롤은 시스템 트레이와 화면에서 계속 사용할 수 있습니다.",
 		"hideDockDependency": "이 옵션을 사용하려면 ‘Dock에 QuriRecord 표시’를 켜세요.",
 		"hideTaskbarDependency": "이 옵션을 사용하려면 ‘작업 표시줄에 QuriRecord 표시’를 켜세요.",
-		"behavior": "앱 동작"
+		"behavior": "앱 동작",
+		"linuxX11": "창을 XWayland로 띄우기",
+		"linuxX11Description": "Wayland에서는 창 위치를 데스크톱이 정합니다. XWayland로 띄우면 녹화 컨트롤이 Windows에서처럼 화면 아래 가운데에 서고, 끌어 옮길 수 있습니다.",
+		"linuxX11Restart": "QuriRecord를 다시 시작하면 적용됩니다."
 	},
 	"appPreferences": {
 		"folderUnavailable": "폴더 위치를 확인할 수 없습니다.",

@@ -60,6 +60,10 @@ import {
 	resolveDisplayMediaSource,
 } from "./ipc/register/sourceMapping";
 import { beginPortalPicker } from "./ipc/state";
+import {
+	LINUX_X11_ON_WAYLAND_KEY,
+	resolveLinuxOzonePlatform,
+} from "./linuxOzonePlatform";
 import { validateAppLocaleRequest } from "./localeIpc";
 import { ensureMediaServer } from "./mediaServer";
 import { nativeNumber, nativeT, setNativeLocale } from "./nativeI18n";
@@ -149,6 +153,21 @@ async function logSmokeExportGpuDiagnostics() {
 }
 
 configureGpuAccelerationSwitches();
+
+function configureLinuxOzonePlatform() {
+	// Settings are read straight off disk: this has to run before the app is ready.
+	const ozonePlatform = resolveLinuxOzonePlatform(
+		process.platform,
+		process.env,
+		process.argv,
+		readAppSetting(LINUX_X11_ON_WAYLAND_KEY) !== false,
+	);
+	if (ozonePlatform) {
+		app.commandLine.appendSwitch("ozone-platform", ozonePlatform);
+	}
+}
+
+configureLinuxOzonePlatform();
 
 async function ensureRecordingsDir() {
 	try {

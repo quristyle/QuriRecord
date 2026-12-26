@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, Menu, type NativeImage } from "electron";
 import { readAppSetting, writeAppSetting } from "./appSettingsStore";
 import { createDockVisibilityController } from "./dockVisibility";
+import { LINUX_X11_ON_WAYLAND_KEY, supportsLinuxX11OnWayland } from "./linuxOzonePlatform";
 import { nativeT } from "./nativeI18n";
 
 const SHOW_KEY = "qurirecord.application.showInDock";
@@ -25,6 +26,11 @@ function showInDock() {
 
 function hideWhileRecording() {
 	return readAppSetting(HIDE_RECORDING_KEY) !== false;
+}
+
+function linuxX11OnWayland() {
+	// On by default: without it the recording HUD cannot keep its place on Wayland.
+	return readAppSetting(LINUX_X11_ON_WAYLAND_KEY) !== false;
 }
 
 function visible() {
@@ -54,6 +60,10 @@ function preferences() {
 		hideWhileRecording: hideWhileRecording(),
 		launchAtLogin: launchAtLoginSupported && app.getLoginItemSettings().openAtLogin,
 		launchAtLoginSupported,
+		linuxX11OnWayland: linuxX11OnWayland(),
+		linuxX11OnWaylandSupported: supportsLinuxX11OnWayland(process.platform, process.env),
+		// The switch is read once at startup, so a change waits for the next launch.
+		runningOnX11: app.commandLine.getSwitchValue("ozone-platform") === "x11",
 		platform: process.platform,
 	};
 }
@@ -148,7 +158,12 @@ export function initializeDesktopPresence(options: {
 			return { ...preferences(), success: false, error: "Invalid application preferences." };
 		}
 		const values = patch as Record<string, unknown>;
-		const allowed = new Set(["showInDock", "hideWhileRecording", "launchAtLogin"]);
+		const allowed = new Set([
+			"showInDock",
+			"hideWhileRecording",
+			"launchAtLogin",
+			"linuxX11OnWayland",
+		]);
 		if (
 			Object.entries(values).some(
 				([key, value]) => !allowed.has(key) || typeof value !== "boolean",
@@ -171,6 +186,16 @@ export function initializeDesktopPresence(options: {
 				writeAppSetting(SHOW_KEY, values.showInDock);
 			if (typeof values.hideWhileRecording === "boolean") {
 				writeAppSetting(HIDE_RECORDING_KEY, values.hideWhileRecording);
+			}
+			if (typeof values.linuxX11OnWayland === "boolean") {
+				if (!preferences().linuxX11OnWaylandSupported) {
+					return {
+						...preferences(),
+						success: false,
+						error: "This session has no XWayland to switch to.",
+					};
+				}
+				writeAppSetting(LINUX_X11_ON_WAYLAND_KEY, values.linuxX11OnWayland);
 			}
 			applyPresence();
 			return preferences();

@@ -536,7 +536,10 @@
 		"trayDescription": "录制控件仍可在系统托盘和屏幕上使用。",
 		"hideDockDependency": "启用“在程序坞中显示 QuriRecord”以使用此选项。",
 		"hideTaskbarDependency": "启用“在任务栏中显示 QuriRecord”以使用此选项。",
-		"behavior": "应用行为"
+		"behavior": "应用行为",
+		"linuxX11": "使用 XWayland 显示窗口",
+		"linuxX11Description": "在 Wayland 上，窗口位置由桌面决定。使用 XWayland 时，录制控件会像在 Windows 上一样停在屏幕底部中间，并且可以拖动。",
+		"linuxX11Restart": "重启 QuriRecord 后生效。"
 	},
 	"appPreferences": {
 		"folderUnavailable": "无法获取文件夹位置。",

@@ -1205,6 +1205,9 @@ interface Window {
 			hideWhileRecording: boolean;
 			launchAtLogin: boolean;
 			launchAtLoginSupported: boolean;
+			linuxX11OnWayland: boolean;
+			linuxX11OnWaylandSupported: boolean;
+			runningOnX11: boolean;
 			platform: string;
 			error?: string;
 		}>;
@@ -1212,6 +1215,7 @@ interface Window {
 			showInDock?: boolean;
 			hideWhileRecording?: boolean;
 			launchAtLogin?: boolean;
+			linuxX11OnWayland?: boolean;
 		}) => ReturnType<Window["electronAPI"]["getApplicationPreferences"]>;
 		agentCheckpoint: (
 			request: import("../src/shared/editorAgent").CheckpointRequest,

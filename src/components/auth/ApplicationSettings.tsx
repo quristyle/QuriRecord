@@ -147,6 +147,22 @@ export function ApplicationSettings() {
 								false,
 								(launchAtLogin) => void run({ launchAtLogin }),
 							)}
+						{preferences.linuxX11OnWaylandSupported &&
+							toggle(
+								t("settings.application.linuxX11", "Run windows on XWayland"),
+								preferences.linuxX11OnWayland,
+								false,
+								(linuxX11OnWayland) => void run({ linuxX11OnWayland }),
+								preferences.linuxX11OnWayland === preferences.runningOnX11
+									? t(
+											"settings.application.linuxX11Description",
+											"Wayland leaves window placement to the desktop. On XWayland the recording controls keep their place at the bottom of the screen and can be dragged, as they do on Windows.",
+										)
+									: t(
+											"settings.application.linuxX11Restart",
+											"Restart QuriRecord to apply this.",
+										),
+							)}
 					</div>
 				</>
 			)}

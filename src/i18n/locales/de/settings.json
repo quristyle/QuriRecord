@@ -536,7 +536,10 @@
 		"trayDescription": "Die Aufnahmesteuerung bleibt im Infobereich und auf dem Bildschirm verfügbar.",
 		"hideDockDependency": "Aktiviere „QuriRecord im Dock anzeigen“, um diese Option zu verwenden.",
 		"hideTaskbarDependency": "Aktiviere „QuriRecord in der Taskleiste anzeigen“, um diese Option zu verwenden.",
-		"behavior": "App-Verhalten"
+		"behavior": "App-Verhalten",
+		"linuxX11": "Fenster über XWayland anzeigen",
+		"linuxX11Description": "Unter Wayland bestimmt die Arbeitsumgebung die Fensterposition. Über XWayland bleiben die Aufnahmeregler wie unter Windows unten am Bildschirm und lassen sich verschieben.",
+		"linuxX11Restart": "Starten Sie QuriRecord neu, um dies zu übernehmen."
 	},
 	"appPreferences": {
 		"folderUnavailable": "Der Ordnerpfad ist nicht verfügbar.",

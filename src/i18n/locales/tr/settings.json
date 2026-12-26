@@ -536,7 +536,10 @@
 		"trayDescription": "Kayıt kontrolleri sistem tepsisinde ve ekranda kalmaya devam eder.",
 		"hideDockDependency": "Bu seçeneği kullanmak için QuriRecord'yi Dock'ta Göster'i açın.",
 		"hideTaskbarDependency": "Bu seçeneği kullanmak için QuriRecord'yi Görev Çubuğunda Göster'i açın.",
-		"behavior": "Uygulama davranışı"
+		"behavior": "Uygulama davranışı",
+		"linuxX11": "Pencereleri XWayland ile göster",
+		"linuxX11Description": "Wayland’de pencerelerin yerini masaüstü belirler. XWayland ile kayıt denetimleri Windows’taki gibi ekranın altında kalır ve sürüklenebilir.",
+		"linuxX11Restart": "Uygulamak için QuriRecord’u yeniden başlatın."
 	},
 	"appPreferences": {
 		"folderUnavailable": "Klasör konumu kullanılamıyor.",

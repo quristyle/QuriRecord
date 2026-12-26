@@ -536,7 +536,10 @@
 		"trayDescription": "I controlli di registrazione restano disponibili nell’area di notifica e sullo schermo.",
 		"hideDockDependency": "Attiva «Mostra QuriRecord nel Dock» per usare questa opzione.",
 		"hideTaskbarDependency": "Attiva «Mostra QuriRecord nella barra delle applicazioni» per usare questa opzione.",
-		"behavior": "Comportamento dell’app"
+		"behavior": "Comportamento dell’app",
+		"linuxX11": "Mostra le finestre con XWayland",
+		"linuxX11Description": "Su Wayland è il desktop a decidere la posizione delle finestre. Con XWayland i controlli di registrazione restano in basso allo schermo e si possono trascinare, come su Windows.",
+		"linuxX11Restart": "Riavvia QuriRecord per applicare la modifica."
 	},
 	"appPreferences": {
 		"folderUnavailable": "Il percorso della cartella non è disponibile.",

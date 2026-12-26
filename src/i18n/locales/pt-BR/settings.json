@@ -536,7 +536,10 @@
 		"trayDescription": "Os controles de gravação continuam disponíveis na bandeja do sistema e na tela.",
 		"hideDockDependency": "Ative “Mostrar QuriRecord no Dock” para usar esta opção.",
 		"hideTaskbarDependency": "Ative “Mostrar QuriRecord na barra de tarefas” para usar esta opção.",
-		"behavior": "Comportamento do app"
+		"behavior": "Comportamento do app",
+		"linuxX11": "Exibir as janelas no XWayland",
+		"linuxX11Description": "No Wayland, a área de trabalho decide a posição das janelas. No XWayland, os controles de gravação ficam na parte inferior da tela e podem ser arrastados, como no Windows.",
+		"linuxX11Restart": "Reinicie o QuriRecord para aplicar."
 	},
 	"appPreferences": {
 		"folderUnavailable": "O local da pasta não está disponível.",

@@ -536,7 +536,10 @@
 		"trayDescription": "Bạn vẫn có thể điều khiển ghi hình từ khay hệ thống và trên màn hình.",
 		"hideDockDependency": "Bật Hiện QuriRecord trên Dock để dùng tùy chọn này.",
 		"hideTaskbarDependency": "Bật Hiện QuriRecord trên thanh tác vụ để dùng tùy chọn này.",
-		"behavior": "Cách ứng dụng hoạt động"
+		"behavior": "Cách ứng dụng hoạt động",
+		"linuxX11": "Hiển thị cửa sổ bằng XWayland",
+		"linuxX11Description": "Trên Wayland, màn hình nền quyết định vị trí cửa sổ. Với XWayland, thanh điều khiển ghi hình nằm ở giữa cạnh dưới màn hình và có thể kéo đi, giống như trên Windows.",
+		"linuxX11Restart": "Khởi động lại QuriRecord để áp dụng."
 	},
 	"appPreferences": {
 		"folderUnavailable": "Không tìm được vị trí thư mục.",

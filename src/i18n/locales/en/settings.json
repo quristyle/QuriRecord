@@ -540,7 +540,10 @@
 		"trayDescription": "Recording controls stay available in the system tray and on screen.",
 		"hideDockDependency": "Turn on Show QuriRecord in the Dock to use this option.",
 		"hideTaskbarDependency": "Turn on Show QuriRecord in the taskbar to use this option.",
-		"behavior": "App behavior"
+		"behavior": "App behavior",
+		"linuxX11": "Run windows on XWayland",
+		"linuxX11Description": "Wayland leaves window placement to the desktop. On XWayland the recording controls keep their place at the bottom of the screen and can be dragged, as they do on Windows.",
+		"linuxX11Restart": "Restart QuriRecord to apply this."
 	},
 	"appPreferences": {
 		"folderUnavailable": "Folder location is unavailable.",

@@ -536,7 +536,10 @@
 		"trayDescription": "Les commandes d’enregistrement restent accessibles dans la zone de notification et à l’écran.",
 		"hideDockDependency": "Activez « Afficher QuriRecord dans le Dock » pour utiliser cette option.",
 		"hideTaskbarDependency": "Activez « Afficher QuriRecord dans la barre des tâches » pour utiliser cette option.",
-		"behavior": "Comportement de l’application"
+		"behavior": "Comportement de l’application",
+		"linuxX11": "Afficher les fenêtres via XWayland",
+		"linuxX11Description": "Sous Wayland, c’est le bureau qui décide de la position des fenêtres. Avec XWayland, les commandes d’enregistrement restent en bas de l’écran et peuvent être déplacées, comme sous Windows.",
+		"linuxX11Restart": "Redémarrez QuriRecord pour appliquer ce réglage."
 	},
 	"appPreferences": {
 		"folderUnavailable": "L’emplacement du dossier est indisponible.",

@@ -536,7 +536,10 @@
 		"trayDescription": "録画コントロールはシステムトレイと画面上で引き続き使えます。",
 		"hideDockDependency": "この設定を使うには「DockにQuriRecordを表示」を有効にしてください。",
 		"hideTaskbarDependency": "この設定を使うには「タスクバーにQuriRecordを表示」を有効にしてください。",
-		"behavior": "アプリの動作"
+		"behavior": "アプリの動作",
+		"linuxX11": "ウィンドウを XWayland で表示",
+		"linuxX11Description": "Wayland ではウィンドウの位置をデスクトップが決めます。XWayland で表示すると、録画コントロールは Windows と同じように画面下の中央にとどまり、ドラッグで動かせます。",
+		"linuxX11Restart": "QuriRecord を再起動すると適用されます。"
 	},
 	"appPreferences": {
 		"folderUnavailable": "フォルダーの場所を取得できません。",
