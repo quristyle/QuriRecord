@@ -61,11 +61,7 @@ function preferences() {
 		launchAtLogin: launchAtLoginSupported && app.getLoginItemSettings().openAtLogin,
 		launchAtLoginSupported,
 		linuxX11OnWayland: linuxX11OnWayland(),
-		linuxX11OnWaylandSupported: supportsLinuxX11OnWayland(
-			process.platform,
-			process.env,
-			app.isPackaged,
-		),
+		linuxX11OnWaylandSupported: supportsLinuxX11OnWayland(process.platform, process.env),
 		// The switch is read once at startup, so a change waits for the next launch.
 		runningOnX11: app.commandLine.getSwitchValue("ozone-platform") === "x11",
 		platform: process.platform,

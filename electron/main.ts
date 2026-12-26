@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -60,7 +61,11 @@ import {
 	resolveDisplayMediaSource,
 } from "./ipc/register/sourceMapping";
 import { beginPortalPicker } from "./ipc/state";
-import { LINUX_X11_ON_WAYLAND_KEY, resolveLinuxOzonePlatform } from "./linuxOzonePlatform";
+import {
+	buildOzoneRelaunchOptions,
+	LINUX_X11_ON_WAYLAND_KEY,
+	resolveLinuxOzonePlatform,
+} from "./linuxOzonePlatform";
 import { validateAppLocaleRequest } from "./localeIpc";
 import { ensureMediaServer } from "./mediaServer";
 import { nativeNumber, nativeT, setNativeLocale } from "./nativeI18n";
@@ -155,11 +160,12 @@ function configureLinuxOzonePlatform() {
 	// Settings are read straight off disk: this has to run before the app is ready.
 	const ozonePlatform = resolveLinuxOzonePlatform(process.platform, process.env, process.argv, {
 		x11OnWayland: readAppSetting(LINUX_X11_ON_WAYLAND_KEY) !== false,
-		packaged: app.isPackaged,
 	});
-	if (ozonePlatform) {
-		app.commandLine.appendSwitch("ozone-platform", ozonePlatform);
-	}
+	if (!ozonePlatform) return;
+	// The platform has to be on the command line from the start; see the helper.
+	const { execPath, args } = buildOzoneRelaunchOptions(process.argv, process.env, ozonePlatform);
+	spawn(execPath ?? process.execPath, args, { detached: true, stdio: "ignore" }).unref();
+	app.exit(0);
 }
 
 configureLinuxOzonePlatform();

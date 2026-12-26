@@ -18,21 +18,13 @@ function hasOzoneArgument(argv: readonly string[]): boolean {
 /**
  * Whether this session can be asked to run on XWayland, which is the only thing
  * the preference changes. An X11 session is already there, and without an X
- * server (no XWayland) there is nothing to switch to. A development run keeps
- * Wayland: its locally built dependencies take the GPU process down on X11,
- * leaving no window at all. `QURIRECORD_OZONE_PLATFORM=x11` still forces it.
+ * server (no XWayland) there is nothing to switch to.
  */
 export function supportsLinuxX11OnWayland(
 	platform: NodeJS.Platform,
 	env: NodeJS.ProcessEnv,
-	packaged = true,
 ): boolean {
-	return (
-		platform === "linux" &&
-		packaged &&
-		Boolean(env.DISPLAY?.trim()) &&
-		isLikelyLinuxWaylandSession(env)
-	);
+	return platform === "linux" && Boolean(env.DISPLAY?.trim()) && isLikelyLinuxWaylandSession(env);
 }
 
 /**
@@ -51,7 +43,7 @@ export function resolveLinuxOzonePlatform(
 	platform: NodeJS.Platform,
 	env: NodeJS.ProcessEnv,
 	argv: readonly string[],
-	{ x11OnWayland = true, packaged = true }: { x11OnWayland?: boolean; packaged?: boolean } = {},
+	{ x11OnWayland = true }: { x11OnWayland?: boolean } = {},
 ): string | null {
 	if (platform !== "linux") return null;
 	// Whoever launched the app gets the last word, then the environment.
@@ -62,6 +54,28 @@ export function resolveLinuxOzonePlatform(
 	if (override) return null;
 	if (env.ELECTRON_OZONE_PLATFORM_HINT?.trim()) return null;
 
-	if (!supportsLinuxX11OnWayland(platform, env, packaged)) return null;
+	if (!supportsLinuxX11OnWayland(platform, env)) return null;
 	return x11OnWayland ? "x11" : null;
+}
+
+/**
+ * How to start over with the platform on the command line.
+ *
+ * Appending the switch from here instead leaves the GPU process on the backend
+ * Electron had already settled on: it dies on startup over and over and no
+ * window ever appears. Only a launch that carries the flag from the start holds
+ * together, so the first process hands over to one that does. The flag it adds
+ * keeps the new process from doing this again. An AppImage hands over to its own
+ * path, since the mount the running binary sits in goes away with the process -
+ * which is also why app.relaunch cannot do this: the helper it leaves behind to
+ * wait for us lives in that mount and dies with it.
+ */
+export function buildOzoneRelaunchOptions(
+	argv: readonly string[],
+	env: NodeJS.ProcessEnv,
+	ozonePlatform: string,
+): { execPath?: string; args: string[] } {
+	const args = [...argv.slice(1), `--ozone-platform=${ozonePlatform}`];
+	const appImage = env.APPIMAGE?.trim();
+	return appImage ? { execPath: appImage, args } : { args };
 }

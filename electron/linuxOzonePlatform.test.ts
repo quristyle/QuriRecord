@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { resolveLinuxOzonePlatform, supportsLinuxX11OnWayland } from "./linuxOzonePlatform";
+import {
+	buildOzoneRelaunchOptions,
+	resolveLinuxOzonePlatform,
+	supportsLinuxX11OnWayland,
+} from "./linuxOzonePlatform";
 
 const wayland = { DISPLAY: ":0", WAYLAND_DISPLAY: "wayland-0", XDG_SESSION_TYPE: "wayland" };
 
@@ -79,21 +83,6 @@ describe("resolveLinuxOzonePlatform", () => {
 		).toBe("x11");
 	});
 
-	it("leaves a development run on Wayland, where X11 loses the GPU process", () => {
-		expect(resolveLinuxOzonePlatform("linux", wayland, [], { packaged: false })).toBeNull();
-		// Asking for it by hand still works while developing.
-		expect(
-			resolveLinuxOzonePlatform(
-				"linux",
-				{ ...wayland, QURIRECORD_OZONE_PLATFORM: "x11" },
-				[],
-				{
-					packaged: false,
-				},
-			),
-		).toBe("x11");
-	});
-
 	it("leaves the other platforms to Electron", () => {
 		expect(resolveLinuxOzonePlatform("win32", wayland, [])).toBeNull();
 		expect(resolveLinuxOzonePlatform("darwin", wayland, [])).toBeNull();
@@ -113,6 +102,34 @@ describe("supportsLinuxX11OnWayland", () => {
 			false,
 		);
 		expect(supportsLinuxX11OnWayland("win32", wayland)).toBe(false);
-		expect(supportsLinuxX11OnWayland("linux", wayland, false)).toBe(false);
+	});
+});
+
+describe("buildOzoneRelaunchOptions", () => {
+	it("carries the platform on the command line of the next launch", () => {
+		expect(buildOzoneRelaunchOptions(["/opt/qurirecord/qurirecord"], {}, "x11")).toEqual({
+			args: ["--ozone-platform=x11"],
+		});
+	});
+
+	it("keeps the arguments it was started with", () => {
+		expect(
+			buildOzoneRelaunchOptions(["/usr/bin/electron", ".", "--inspect"], {}, "x11"),
+		).toEqual({ args: [".", "--inspect", "--ozone-platform=x11"] });
+	});
+
+	it("relaunches an AppImage by its own path, not the mount it runs from", () => {
+		expect(
+			buildOzoneRelaunchOptions(
+				["/tmp/.mount_abc/qurirecord"],
+				{ APPIMAGE: "/home/me/QuriRecord.AppImage" },
+				"x11",
+			),
+		).toEqual({ execPath: "/home/me/QuriRecord.AppImage", args: ["--ozone-platform=x11"] });
+	});
+
+	it("does not relaunch again, since the flag turns the decision off", () => {
+		const { args } = buildOzoneRelaunchOptions(["/opt/qurirecord/qurirecord"], {}, "x11");
+		expect(resolveLinuxOzonePlatform("linux", wayland, ["/bin/app", ...args])).toBeNull();
 	});
 });
