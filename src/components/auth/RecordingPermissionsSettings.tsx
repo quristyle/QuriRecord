@@ -431,7 +431,7 @@ export function RecordingPermissionsSettings() {
 							<p className="settings-row-note text-muted">
 								{t(
 									"settings.permissions.inputDevicesRelogin",
-									"Your account is in the input group. Sign out and back in to let clicks through.",
+									"Your account is in the input group. Restart the computer to let clicks through: on some desktops signing out and back in is not enough.",
 								)}
 							</p>
 						)}

@@ -606,7 +606,7 @@
 		"requestFailed": "Could not request access. Try again or enable access in System Settings.",
 		"inputDevices": "Click detection",
 		"inputDevicesDescription": "Read mouse buttons, so zoom and click effects follow your clicks. This adds your account to the input group, and every program you run can then read input devices.",
-		"inputDevicesRelogin": "Your account is in the input group. Sign out and back in to let clicks through.",
+		"inputDevicesRelogin": "Your account is in the input group. Restart the computer to let clicks through: on some desktops signing out and back in is not enough.",
 		"inputDevicesFailed": "Could not get access. Try again, or add your account to the input group yourself.",
 		"allowInputDevices": "Allow clicks",
 		"allowing": "Allowing…"

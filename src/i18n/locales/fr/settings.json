@@ -602,7 +602,7 @@
 		"requestFailed": "Impossible de demander l’accès. Réessayez ou autorisez l’accès dans les Réglages Système.",
 		"inputDevices": "Détection des clics",
 		"inputDevicesDescription": "Lit les boutons de la souris pour que le zoom et les effets de clic suivent vos clics. Votre compte rejoint le groupe input, et tout programme que vous lancez pourra ensuite lire les périphériques d'entrée.",
-		"inputDevicesRelogin": "Votre compte est dans le groupe input. Déconnectez-vous puis reconnectez-vous pour que les clics passent.",
+		"inputDevicesRelogin": "Votre compte est dans le groupe input. Redémarrez l'ordinateur pour que les clics passent : sur certains bureaux, se reconnecter ne suffit pas.",
 		"inputDevicesFailed": "Accès non obtenu. Réessayez ou ajoutez vous-même votre compte au groupe input.",
 		"allowInputDevices": "Autoriser les clics",
 		"allowing": "Autorisation…"

@@ -602,7 +602,7 @@
 		"requestFailed": "Impossibile richiedere l’accesso. Riprova o abilitalo nelle Impostazioni di Sistema.",
 		"inputDevices": "Rilevamento dei clic",
 		"inputDevicesDescription": "Legge i pulsanti del mouse, così zoom ed effetti di clic seguono i tuoi clic. Aggiunge il tuo account al gruppo input e da quel momento ogni programma che avvii può leggere i dispositivi di input.",
-		"inputDevicesRelogin": "Il tuo account è nel gruppo input. Esci e rientra perché i clic arrivino.",
+		"inputDevicesRelogin": "Il tuo account è nel gruppo input. Riavvia il computer perché i clic arrivino: su alcuni desktop rientrare non basta.",
 		"inputDevicesFailed": "Accesso non ottenuto. Riprova oppure aggiungi tu stesso l'account al gruppo input.",
 		"allowInputDevices": "Consenti i clic",
 		"allowing": "Autorizzazione…"

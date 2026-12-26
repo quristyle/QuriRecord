@@ -602,7 +602,7 @@
 		"requestFailed": "Erişim talep edilemedi. Tekrar deneyin veya Sistem Ayarlarından erişimi etkinleştirin.",
 		"inputDevices": "Tıklama algılama",
 		"inputDevicesDescription": "Fare düğmelerini okur, böylece yakınlaştırma ve tıklama efektleri tıklamalarını izler. Hesabını input grubuna ekler ve bundan sonra çalıştırdığın her program giriş aygıtlarını okuyabilir.",
-		"inputDevicesRelogin": "Hesabın input grubunda. Tıklamaların geçmesi için çıkış yapıp yeniden gir.",
+		"inputDevicesRelogin": "Hesabın input grubunda. Tıklamaların geçmesi için bilgisayarı yeniden başlat: bazı masaüstlerinde yeniden oturum açmak yetmez.",
 		"inputDevicesFailed": "Erişim alınamadı. Yeniden dene ya da hesabını input grubuna kendin ekle.",
 		"allowInputDevices": "Tıklamalara izin ver",
 		"allowing": "İzin veriliyor…"

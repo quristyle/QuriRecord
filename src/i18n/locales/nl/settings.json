@@ -602,7 +602,7 @@
 		"requestFailed": "Toegang kon niet worden aangevraagd. Probeer opnieuw of sta toegang toe in Systeeminstellingen.",
 		"inputDevices": "Klikdetectie",
 		"inputDevicesDescription": "Leest de muisknoppen, zodat zoom en klikeffecten je klikken volgen. Je account komt in de groep input, en elk programma dat je start kan daarna invoerapparaten lezen.",
-		"inputDevicesRelogin": "Je account zit in de groep input. Meld je af en weer aan zodat klikken doorkomen.",
+		"inputDevicesRelogin": "Je account zit in de groep input. Start de computer opnieuw op zodat klikken doorkomen: op sommige desktops is opnieuw aanmelden niet genoeg.",
 		"inputDevicesFailed": "Toegang niet gekregen. Probeer het opnieuw of voeg je account zelf toe aan de groep input.",
 		"allowInputDevices": "Klikken toestaan",
 		"allowing": "Toestaan…"
