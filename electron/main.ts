@@ -60,10 +60,7 @@ import {
 	resolveDisplayMediaSource,
 } from "./ipc/register/sourceMapping";
 import { beginPortalPicker } from "./ipc/state";
-import {
-	LINUX_X11_ON_WAYLAND_KEY,
-	resolveLinuxOzonePlatform,
-} from "./linuxOzonePlatform";
+import { LINUX_X11_ON_WAYLAND_KEY, resolveLinuxOzonePlatform } from "./linuxOzonePlatform";
 import { validateAppLocaleRequest } from "./localeIpc";
 import { ensureMediaServer } from "./mediaServer";
 import { nativeNumber, nativeT, setNativeLocale } from "./nativeI18n";
@@ -156,12 +153,10 @@ configureGpuAccelerationSwitches();
 
 function configureLinuxOzonePlatform() {
 	// Settings are read straight off disk: this has to run before the app is ready.
-	const ozonePlatform = resolveLinuxOzonePlatform(
-		process.platform,
-		process.env,
-		process.argv,
-		readAppSetting(LINUX_X11_ON_WAYLAND_KEY) !== false,
-	);
+	const ozonePlatform = resolveLinuxOzonePlatform(process.platform, process.env, process.argv, {
+		x11OnWayland: readAppSetting(LINUX_X11_ON_WAYLAND_KEY) !== false,
+		packaged: app.isPackaged,
+	});
 	if (ozonePlatform) {
 		app.commandLine.appendSwitch("ozone-platform", ozonePlatform);
 	}
@@ -723,9 +718,7 @@ function createTray() {
 
 function shouldUseTray() {
 	return (
-		process.platform === "linux" ||
-		process.platform === "win32" ||
-		desktopPresenceNeedsTray()
+		process.platform === "linux" || process.platform === "win32" || desktopPresenceNeedsTray()
 	);
 }
 
@@ -756,7 +749,6 @@ function syncDockIcon() {
 		app.dock.setIcon(dockIcon);
 	}
 }
-
 
 let desktopRecordingActive = false;
 
@@ -1033,8 +1025,7 @@ function createEditorWindowWrapper(inactive = false, background = false) {
 	});
 
 	const closeAfterSave = () => {
-		if (process.platform === "win32" && !isAppQuitting)
-			closeEditorWindowToHud(editorWindow);
+		if (process.platform === "win32" && !isAppQuitting) closeEditorWindowToHud(editorWindow);
 		else closeEditorWindowBypassingUnsavedPrompt(editorWindow);
 	};
 	let closeSaveRequestId = 0;
@@ -1068,11 +1059,7 @@ function createEditorWindowWrapper(inactive = false, background = false) {
 	editorWindow.once("closed", closeSave.dispose);
 	editorWindow.on("close", (event) => {
 		if (isForceClosing || !editorHasUnsavedChanges) {
-			if (
-				process.platform === "win32" &&
-				!isForceClosing &&
-				!isAppQuitting
-			) {
+			if (process.platform === "win32" && !isForceClosing && !isAppQuitting) {
 				event.preventDefault();
 				closeEditorWindowToHud(editorWindow);
 			}

@@ -65,14 +65,31 @@ describe("resolveLinuxOzonePlatform", () => {
 	});
 
 	it("stays on Wayland when the preference is turned off", () => {
-		expect(resolveLinuxOzonePlatform("linux", wayland, [], false)).toBeNull();
+		expect(resolveLinuxOzonePlatform("linux", wayland, [], { x11OnWayland: false })).toBeNull();
 		// The environment still outranks the saved preference.
 		expect(
 			resolveLinuxOzonePlatform(
 				"linux",
 				{ ...wayland, QURIRECORD_OZONE_PLATFORM: "x11" },
 				[],
-				false,
+				{
+					x11OnWayland: false,
+				},
+			),
+		).toBe("x11");
+	});
+
+	it("leaves a development run on Wayland, where X11 loses the GPU process", () => {
+		expect(resolveLinuxOzonePlatform("linux", wayland, [], { packaged: false })).toBeNull();
+		// Asking for it by hand still works while developing.
+		expect(
+			resolveLinuxOzonePlatform(
+				"linux",
+				{ ...wayland, QURIRECORD_OZONE_PLATFORM: "x11" },
+				[],
+				{
+					packaged: false,
+				},
 			),
 		).toBe("x11");
 	});
@@ -96,5 +113,6 @@ describe("supportsLinuxX11OnWayland", () => {
 			false,
 		);
 		expect(supportsLinuxX11OnWayland("win32", wayland)).toBe(false);
+		expect(supportsLinuxX11OnWayland("linux", wayland, false)).toBe(false);
 	});
 });
