@@ -398,7 +398,7 @@ export function LaunchWindow() {
 			disabled={countdownActive}
 			aria-label={t("recording.hideHud")}
 		>
-			<XIcon className="size-[11px]" />
+			<XIcon className="size-[13px]" />
 		</Button>
 	);
 

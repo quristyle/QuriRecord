@@ -1,5 +1,4 @@
 import { ipcMain } from "electron";
-import { nativeT } from "../../nativeI18n";
 import type { SourceListPickResult } from "../../sourceListPicker";
 import {
 	closeCapturePickerWindows,
@@ -121,11 +120,7 @@ export function registerCapturePickerHandlers({
 			const source = createPortalSource(pick);
 			setSelectedSource(source);
 			broadcastSelectedSourceChange();
-			return {
-				success: true,
-				source,
-				message: nativeT(source.cropRegion ? "portalAreaHint" : "portalPickerHint"),
-			};
+			return { success: true, source };
 		}
 
 		if (process.platform === "linux") return pickSourceList();

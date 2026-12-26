@@ -42,7 +42,7 @@ export function RecordButton({
 	return (
 		<Button
 			type="button"
-			variant="destructive"
+			variant="ghost"
 			size="icon"
 			className={`${styles.electronNoDrag} ${styles.recordControl}`}
 			data-countdown={countdownActive || undefined}

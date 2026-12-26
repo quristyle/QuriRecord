@@ -67,7 +67,5 @@
 	"replacementRecording": "Bản ghi",
 	"relinkRecordingInvalid": "Chọn một tệp ghi hình có thể đọc được.",
 	"relinkRecordingTooShort": "Bản ghi này quá ngắn so với các chỉnh sửa đã lưu.",
-	"relinkProjectChanged": "Dự án đã thay đổi trong lúc tìm bản ghi. Hãy thử lại.",
-	"portalPickerHint": "Khi bắt đầu ghi, hãy chọn màn hình hoặc cửa sổ trong bộ chọn của hệ thống. Muốn giữ một phần thì cắt trong trình chỉnh sửa.",
-	"portalAreaHint": "Trình chỉnh sửa sẽ mở theo vùng bạn đã khoanh. Khi bắt đầu ghi, hãy chọn màn hình này trong cửa sổ chọn của hệ thống."
+	"relinkProjectChanged": "Dự án đã thay đổi trong lúc tìm bản ghi. Hãy thử lại."
 }

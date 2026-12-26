@@ -67,7 +67,5 @@
 	"replacementRecording": "Enregistrement",
 	"relinkRecordingInvalid": "Choisissez un enregistrement vidéo lisible.",
 	"relinkRecordingTooShort": "Cet enregistrement est trop court pour les modifications enregistrées.",
-	"relinkProjectChanged": "Le projet a changé pendant la recherche de son enregistrement. Réessayez.",
-	"portalPickerHint": "Choisissez un écran ou une fenêtre dans le sélecteur du système au démarrage de l'enregistrement. Pour n'en garder qu'une partie, recadrez dans l'éditeur.",
-	"portalAreaHint": "L'éditeur s'ouvre recadré sur la zone tracée. Choisissez cet écran dans le sélecteur du système au démarrage de l'enregistrement."
+	"relinkProjectChanged": "Le projet a changé pendant la recherche de son enregistrement. Réessayez."
 }
