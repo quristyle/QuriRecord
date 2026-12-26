@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type { PreviewProxyProfile } from "../src/lib/preview-proxy/profile";
+import type { CaptureCropRegion } from "../src/shared/captureCrop";
 import type { CaptionModelDownloadProgress, CaptionModelId } from "../src/shared/captionModels";
 import type { HudOverlayRegion } from "./hudOverlayBounds";
 import type { RecordingSessionData } from "./ipc/types";
@@ -975,6 +976,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
 			preserveProjectPath?: boolean;
 			hideOverlayCursorByDefault?: boolean;
 			captureSourceKind?: "screen" | "window";
+			captureCrop?: CaptureCropRegion | null;
 		},
 	) => {
 		return ipcRenderer.invoke("set-current-video-path", path, options);
@@ -986,6 +988,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
 			timeOffsetMs?: number;
 			hideOverlayCursorByDefault?: boolean;
 			captureSourceKind?: "screen" | "window";
+			captureCrop?: CaptureCropRegion | null;
 		},
 		options?: { preserveProjectPath?: boolean; supplemental?: boolean },
 	) => {

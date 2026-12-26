@@ -68,5 +68,6 @@
 	"relinkRecordingInvalid": "Wähle eine lesbare Videoaufnahme aus.",
 	"relinkRecordingTooShort": "Diese Aufnahme ist für die gespeicherten Bearbeitungen zu kurz.",
 	"relinkProjectChanged": "Das Projekt wurde während der Suche nach der Aufnahme geändert. Versuche es erneut.",
-	"portalPickerHint": "Wähle beim Start der Aufnahme im Systemdialog einen Bildschirm oder ein Fenster. Für einen Ausschnitt schneide im Editor zu."
+	"portalPickerHint": "Wähle beim Start der Aufnahme im Systemdialog einen Bildschirm oder ein Fenster. Für einen Ausschnitt schneide im Editor zu.",
+	"portalAreaHint": "Der Editor öffnet zugeschnitten auf den gewählten Bereich. Wähle beim Start der Aufnahme diesen Bildschirm in der Systemauswahl."
 }

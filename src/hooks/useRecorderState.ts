@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import type { CaptureCropRegion } from "@/shared/captureCrop";
 import { AUDIO_BITRATE_VOICE, RECORDER_TIMESLICE_MS } from "./recorderCaptureOptions";
 import { RecordingFileWriter } from "./recordingFileWriter";
 import { createRecordingMicrophoneFallback } from "./recordingMicrophoneFallback";
@@ -90,6 +91,8 @@ export function useRecorderState(
 
 	const hideEditorOverlayCursorByDefault = useRef(false);
 	const captureSourceKind = useRef<"screen" | "window">("screen");
+	// What the editor should crop to when the capture itself could not be cropped.
+	const captureCropRegion = useRef<CaptureCropRegion | null>(null);
 
 	return {
 		recording,
@@ -133,5 +136,6 @@ export function useRecorderState(
 		hideEditorOverlayCursorByDefault,
 		getMimeTypes: getRecordingMimeTypes,
 		captureSourceKind,
+		captureCropRegion,
 	};
 }

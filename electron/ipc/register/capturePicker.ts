@@ -12,15 +12,21 @@ import { validateCaptureSource } from "../captureSelection";
 import { stopWindowBoundsCapture } from "../cursor/bounds";
 import {
 	createAreaSource,
+	createCropRegionForArea,
 	createWindowSource,
 	normalizeCapturePick,
 	supportsAreaCapture,
+	supportsPortalAreaCrop,
 } from "../sourceArea";
 import { isCursorCaptureActive, setSelectedSource } from "../state";
 import type { CapturePick, CapturePickerWindow, SelectedSource } from "../types";
 import { getScreen } from "../utils";
 import { resizeCaptureWindow } from "../windowResize";
-import { getScreenSourceIdForDisplay, isLikelyLinuxWaylandSession } from "./sourceMapping";
+import {
+	getScreenSourceIdForDisplay,
+	isLikelyLinuxWaylandSession,
+	LINUX_PORTAL_SCREEN_SOURCE_ID,
+} from "./sourceMapping";
 import { broadcastSelectedSourceChange, getDesktopSources } from "./sources";
 
 /** The same source the screen list offers for this display. */
@@ -51,6 +57,29 @@ async function createScreenSource(displayId: number): Promise<SelectedSource | n
 	};
 }
 
+/** The portal picks the screen itself; an area only rides along as a crop. */
+function createPortalSource(pick: CapturePick | null): SelectedSource {
+	const source: SelectedSource = {
+		id: LINUX_PORTAL_SCREEN_SOURCE_ID,
+		name: "System picker",
+		sourceType: "screen",
+	};
+	if (pick?.kind !== "area") return source;
+	const display = getScreen()
+		.getAllDisplays()
+		.find((entry) => entry.id === pick.displayId);
+	if (!display) return source;
+	const cropRegion = createCropRegionForArea(pick, display.bounds);
+	if (!cropRegion) return source;
+	return {
+		...source,
+		name: `Area ${pick.width}\u00d7${pick.height}`,
+		display_id: String(display.id),
+		area: { x: pick.x, y: pick.y, width: pick.width, height: pick.height },
+		cropRegion,
+	};
+}
+
 /**
  * The capture picker covers every display: hovering highlights the window under
  * the cursor, clicking immediately selects that window or screen, and dragging
@@ -76,19 +105,26 @@ export function registerCapturePickerHandlers({
 	const pickTarget = async () => {
 		if (isCursorCaptureActive) return { success: false, canceled: true };
 		if (process.platform === "linux" && isLikelyLinuxWaylandSession(process.env)) {
-			// Preserve the existing portal recording path: its system picker opens
-			// when recording starts; overlay selection cannot identify Wayland windows.
-			const source = {
-				id: "screen:linux-portal",
-				name: "System picker",
-				sourceType: "screen" as const,
-			};
+			// The portal owns which screen is captured and offers no region, so the
+			// overlay here only collects an area: the recording keeps the screen and
+			// the editor opens cropped to what was drawn. Windows it cannot identify.
+			finishPick(null);
+			pickableWindows = Promise.resolve([]);
+			if (isCursorCaptureActive) return { success: false, canceled: true };
+			const pick = await new Promise<CapturePick | null>((resolve) => {
+				resolvePendingPick = resolve;
+				createCapturePickerWindows(() => finishPick(null));
+			});
+			closeCapturePickerWindows();
+			if (isCursorCaptureActive) return { success: false, canceled: true };
+			if (!pick) return { success: false, canceled: true };
+			const source = createPortalSource(pick);
 			setSelectedSource(source);
 			broadcastSelectedSourceChange();
 			return {
 				success: true,
 				source,
-				message: nativeT("portalPickerHint"),
+				message: nativeT(source.cropRegion ? "portalAreaHint" : "portalPickerHint"),
 			};
 		}
 
@@ -221,7 +257,8 @@ export function registerCapturePickerHandlers({
 			input &&
 			typeof input === "object" &&
 			(input as { kind?: unknown }).kind === "area" &&
-			!supportsAreaCapture()
+			!supportsAreaCapture() &&
+			!supportsPortalAreaCrop()
 		)
 			return;
 		if (!input || isCursorCaptureActive) {
@@ -249,7 +286,7 @@ export function registerCapturePickerHandlers({
 			return {
 				displayBounds: null,
 				lastArea: null,
-				allowArea: supportsAreaCapture(),
+				allowArea: supportsAreaCapture() || supportsPortalAreaCrop(),
 				windows: [],
 				cursor: null,
 			};
@@ -259,7 +296,7 @@ export function registerCapturePickerHandlers({
 		const windows = await pickableWindows;
 		return {
 			displayBounds: display.bounds,
-			allowArea: supportsAreaCapture(),
+			allowArea: supportsAreaCapture() || supportsPortalAreaCrop(),
 			lastArea: null,
 			windows,
 			cursor: getScreen().getCursorScreenPoint(),

@@ -3,6 +3,7 @@ import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { BrowserWindow, dialog, ipcMain, shell } from "electron";
+import { normalizeCaptureCropRegion, sameCaptureCropRegion } from "../../../src/shared/captureCrop";
 import { RECORDINGS_DIR } from "../../appPaths";
 import { buildMediaUrl, getMediaServerBaseUrl, inspectMediaPreview } from "../../mediaServer";
 import { nativeT } from "../../nativeI18n";
@@ -1240,6 +1241,7 @@ export function registerProjectHandlers(onEditorOpen?: (sender: Electron.WebCont
 				preserveProjectPath?: boolean;
 				hideOverlayCursorByDefault?: boolean;
 				captureSourceKind?: RecordingSessionData["captureSourceKind"];
+				captureCrop?: RecordingSessionData["captureCrop"];
 			},
 		) => {
 			const videoPath = normalizeVideoSourcePath(path) ?? path;
@@ -1267,6 +1269,9 @@ export function registerProjectHandlers(onEditorOpen?: (sender: Electron.WebCont
 				captureSourceKind:
 					normalizeCaptureSourceKind(options?.captureSourceKind) ??
 					resolvedSession.captureSourceKind,
+				captureCrop:
+					normalizeCaptureCropRegion(options?.captureCrop) ??
+					normalizeCaptureCropRegion(resolvedSession.captureCrop),
 			};
 
 			if (!blocked) {
@@ -1284,7 +1289,8 @@ export function registerProjectHandlers(onEditorOpen?: (sender: Electron.WebCont
 			}
 			if (
 				nextSession.webcamPath ||
-				nextSession.captureSourceKind !== resolvedSession.captureSourceKind
+				nextSession.captureSourceKind !== resolvedSession.captureSourceKind ||
+				!sameCaptureCropRegion(nextSession.captureCrop, resolvedSession.captureCrop)
 			) {
 				await persistRecordingSessionManifest(nextSession);
 			}
@@ -1314,15 +1320,16 @@ export function registerProjectHandlers(onEditorOpen?: (sender: Electron.WebCont
 				timeOffsetMs?: number;
 				hideOverlayCursorByDefault?: boolean;
 				captureSourceKind?: RecordingSessionData["captureSourceKind"];
+				captureCrop?: RecordingSessionData["captureCrop"];
 			},
 			options?: { preserveProjectPath?: boolean; supplemental?: boolean },
 		) => {
 			const normalizedVideoPath =
 				normalizeVideoSourcePath(session.videoPath) ?? session.videoPath;
-			const previousCaptureSourceKind =
-				currentRecordingSession?.videoPath === normalizedVideoPath
-					? currentRecordingSession.captureSourceKind
-					: undefined;
+			const sameRecording = currentRecordingSession?.videoPath === normalizedVideoPath;
+			const previousCaptureSourceKind = sameRecording
+				? currentRecordingSession?.captureSourceKind
+				: undefined;
 			const nextSession: RecordingSessionData = {
 				videoPath: normalizedVideoPath,
 				webcamPath: normalizeVideoSourcePath(session.webcamPath ?? null),
@@ -1331,6 +1338,11 @@ export function registerProjectHandlers(onEditorOpen?: (sender: Electron.WebCont
 				captureSourceKind:
 					normalizeCaptureSourceKind(session.captureSourceKind) ??
 					previousCaptureSourceKind,
+				captureCrop:
+					normalizeCaptureCropRegion(session.captureCrop) ??
+					(sameRecording
+						? normalizeCaptureCropRegion(currentRecordingSession?.captureCrop)
+						: null),
 			};
 			if (
 				options?.supplemental

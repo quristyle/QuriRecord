@@ -68,5 +68,6 @@
 	"relinkRecordingInvalid": "Kies een leesbare video-opname.",
 	"relinkRecordingTooShort": "Deze opname is te kort voor de opgeslagen bewerkingen.",
 	"relinkProjectChanged": "Het project is gewijzigd tijdens het zoeken naar de opname. Probeer het opnieuw.",
-	"portalPickerHint": "Kies een scherm of venster in de systeemkiezer wanneer je de opname start. Wil je maar een deel, snijd dan bij in de editor."
+	"portalPickerHint": "Kies een scherm of venster in de systeemkiezer wanneer je de opname start. Wil je maar een deel, snijd dan bij in de editor.",
+	"portalAreaHint": "De editor opent bijgesneden op het gekozen gebied. Kies dit scherm in de systeemkiezer wanneer de opname start."
 }

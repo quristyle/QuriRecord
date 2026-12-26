@@ -68,5 +68,6 @@
 	"relinkRecordingInvalid": "請選擇可讀取的影片錄製檔案。",
 	"relinkRecordingTooShort": "此錄製檔案太短，無法套用已儲存的編輯。",
 	"relinkProjectChanged": "尋找錄製檔案期間專案已變更。請重試。",
-	"portalPickerHint": "開始錄製時在系統選擇器中選擇螢幕或視窗。只想保留其中一部分，就在編輯器裡裁切。"
+	"portalPickerHint": "開始錄製時在系統選擇器中選擇螢幕或視窗。只想保留其中一部分，就在編輯器裡裁切。",
+	"portalAreaHint": "編輯器會依你框選的區域裁切顯示。開始錄製後，請在系統選擇視窗中選擇此螢幕。"
 }

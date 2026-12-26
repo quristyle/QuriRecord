@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { toast } from "@/components/ui/toast";
 import { translate } from "@/i18n/runtime";
+import { normalizeCaptureCropRegion } from "@/shared/captureCrop";
 import { isFixedRegionSource, isWindowCaptureSource } from "@/shared/captureSourceKind";
 import { LINUX_PORTAL_SOURCE_ID } from "./browserScreenCapture";
 import { shouldUseNativeWindowsCaptureForSource } from "./recorderCaptureOptions";
@@ -19,6 +20,7 @@ export function useRecorderCaptureSetup(
 		| "finalizeRecordingSession"
 		| "hideEditorOverlayCursorByDefault"
 		| "captureSourceKind"
+		| "captureCropRegion"
 		| "preparePermissions"
 		| "recordingSessionTimestamp"
 		| "resetRecordingClock"
@@ -41,6 +43,7 @@ export function useRecorderCaptureSetup(
 		finalizeRecordingSession,
 		hideEditorOverlayCursorByDefault,
 		captureSourceKind,
+		captureCropRegion,
 		preparePermissions,
 		recordingSessionTimestamp,
 		resetRecordingClock,
@@ -159,6 +162,7 @@ export function useRecorderCaptureSetup(
 		}
 		const fixedRegion = isFixedRegionSource(selectedSource);
 		captureSourceKind.current = isWindowCaptureSource(selectedSource) ? "window" : "screen";
+		captureCropRegion.current = normalizeCaptureCropRegion(selectedSource.cropRegion);
 
 		// The availability probe does not depend on permissions, so overlap the two.
 		const nativeWindowsCheck =
@@ -285,6 +289,7 @@ export function useRecorderCaptureSetup(
 		resetRecordingClock,
 		hideEditorOverlayCursorByDefault,
 		captureSourceKind,
+		captureCropRegion,
 		recordingSessionTimestamp,
 		hasShownNativeWindowsFallbackToast,
 	]);

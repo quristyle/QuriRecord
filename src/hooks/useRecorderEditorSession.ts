@@ -8,6 +8,7 @@ export function useRecorderEditorSession(
 		| "setFinalizing"
 		| "hideEditorOverlayCursorByDefault"
 		| "captureSourceKind"
+		| "captureCropRegion"
 		| "webcamTimeOffsetMs"
 	>,
 ) {
@@ -15,6 +16,7 @@ export function useRecorderEditorSession(
 		setFinalizing,
 		hideEditorOverlayCursorByDefault,
 		captureSourceKind,
+		captureCropRegion,
 		webcamTimeOffsetMs,
 	} = context;
 	const loadingEditorOpen = useRef<Promise<boolean> | null>(null);
@@ -111,6 +113,7 @@ export function useRecorderEditorSession(
 				timeOffsetMs: webcamTimeOffsetMs.current,
 				hideOverlayCursorByDefault: hideEditorOverlayCursorByDefault.current,
 				captureSourceKind: captureSourceKind.current,
+				captureCrop: captureCropRegion.current,
 			};
 			if (!adopt) {
 				loadingEditorOpen.current = null;
@@ -133,6 +136,7 @@ export function useRecorderEditorSession(
 					await window.electronAPI.setCurrentVideoPath(videoPath, {
 						hideOverlayCursorByDefault: shouldHideOverlayCursor,
 						captureSourceKind: captureSourceKind.current,
+						captureCrop: captureCropRegion.current,
 					});
 				}
 			} catch (error) {
@@ -142,6 +146,7 @@ export function useRecorderEditorSession(
 					await window.electronAPI.setCurrentVideoPath(videoPath, {
 						hideOverlayCursorByDefault: shouldHideOverlayCursor,
 						captureSourceKind: captureSourceKind.current,
+						captureCrop: captureCropRegion.current,
 					});
 				} catch (fallbackError) {
 					console.error("Failed to persist fallback video path:", fallbackError);
@@ -156,7 +161,13 @@ export function useRecorderEditorSession(
 				`[PERF:RENDERER] Finalize Session & Switch to Editor: COMPLETED in ${(performance.now() - start).toFixed(2)}ms`,
 			);
 		},
-		[hideEditorOverlayCursorByDefault, captureSourceKind, webcamTimeOffsetMs, setFinalizing],
+		[
+			hideEditorOverlayCursorByDefault,
+			captureSourceKind,
+			captureCropRegion,
+			webcamTimeOffsetMs,
+			setFinalizing,
+		],
 	);
 
 	return {

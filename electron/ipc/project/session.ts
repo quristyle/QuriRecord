@@ -1,6 +1,7 @@
 import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { normalizeCaptureCropRegion } from "../../../src/shared/captureCrop";
 import { RECORDING_SESSION_MANIFEST_SUFFIX } from "../constants";
 import type { RecordingSessionData, RecordingSessionManifest } from "../types";
 import { normalizeVideoSourcePath, parseJsonWithByteOrderMark } from "../utils";
@@ -42,9 +43,10 @@ async function writeRecordingSessionManifest(session: RecordingSessionData): Pro
 
 	const normalizedWebcamPath = normalizeVideoSourcePath(session.webcamPath ?? null);
 	const captureSourceKind = normalizeCaptureSourceKind(session.captureSourceKind);
+	const captureCrop = normalizeCaptureCropRegion(session.captureCrop);
 	const manifestPath = getRecordingSessionManifestPath(normalizedVideoPath);
 
-	if (!normalizedWebcamPath && !captureSourceKind) {
+	if (!normalizedWebcamPath && !captureSourceKind && !captureCrop) {
 		await fs.rm(manifestPath, { force: true });
 		return;
 	}
@@ -55,6 +57,7 @@ async function writeRecordingSessionManifest(session: RecordingSessionData): Pro
 		webcamFileName: normalizedWebcamPath ? path.basename(normalizedWebcamPath) : null,
 		timeOffsetMs: normalizeRecordingTimeOffsetMs(session.timeOffsetMs),
 		...(captureSourceKind ? { captureSourceKind } : {}),
+		...(captureCrop ? { captureCrop } : {}),
 	};
 
 	await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2), "utf-8");
@@ -82,7 +85,11 @@ export async function resolveRecordingSessionManifest(
 				? parsed.webcamFileName.trim()
 				: null;
 		const captureSourceKind = normalizeCaptureSourceKind(parsed.captureSourceKind);
-		const kind = captureSourceKind ? { captureSourceKind } : {};
+		const captureCrop = normalizeCaptureCropRegion(parsed.captureCrop);
+		const kind = {
+			...(captureSourceKind ? { captureSourceKind } : {}),
+			...(captureCrop ? { captureCrop } : {}),
+		};
 		if (!webcamFileName) {
 			return {
 				videoPath: normalizedVideoPath,

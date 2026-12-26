@@ -1,6 +1,8 @@
+import { isLikelyLinuxWaylandSession } from "./register/sourceMapping";
 import type {
 	AreaCapturePick,
 	CaptureArea,
+	CaptureCropRegion,
 	CapturePick,
 	CapturePickerWindow,
 	SelectedSource,
@@ -12,6 +14,38 @@ export const MIN_CAPTURE_AREA_SIZE = 32;
 /** Area picks record a display rectangle natively on macOS and Windows. */
 export function supportsAreaCapture(platform: NodeJS.Platform = process.platform): boolean {
 	return platform === "darwin" || platform === "win32";
+}
+
+/**
+ * Wayland hands the choice of screen to the portal and has no region of its own,
+ * so an area drawn there records the whole screen and crops in the editor.
+ */
+export function supportsPortalAreaCrop(
+	platform: NodeJS.Platform = process.platform,
+	env: NodeJS.ProcessEnv = process.env,
+): boolean {
+	return platform === "linux" && isLikelyLinuxWaylandSession(env);
+}
+
+/** Where an area sits inside its display, as fractions of the display. */
+export function createCropRegionForArea(
+	area: CaptureArea,
+	bounds: CaptureArea,
+): CaptureCropRegion | null {
+	if (!(bounds.width > 0) || !(bounds.height > 0)) return null;
+	const left = clampFraction((area.x - bounds.x) / bounds.width);
+	const top = clampFraction((area.y - bounds.y) / bounds.height);
+	const width = clampFraction(area.width / bounds.width, 1 - left);
+	const height = clampFraction(area.height / bounds.height, 1 - top);
+	if (!(width > 0) || !(height > 0)) return null;
+	// A crop of the whole screen is no crop at all.
+	if (left === 0 && top === 0 && width === 1 && height === 1) return null;
+	return { x: left, y: top, width, height };
+}
+
+function clampFraction(value: number, max = 1): number {
+	if (!Number.isFinite(value)) return 0;
+	return Math.min(Math.max(value, 0), max);
 }
 
 type PickerDisplay = { id: number; bounds: CaptureArea };

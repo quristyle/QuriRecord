@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
 	createAreaSource,
+	createCropRegionForArea,
 	createWindowSource,
 	getSourceArea,
 	normalizeCapturePick,
 	supportsAreaCapture,
+	supportsPortalAreaCrop,
 } from "./sourceArea";
 
 const displays = [
@@ -153,5 +155,48 @@ describe("picked sources", () => {
 	it("ignores sources that are not areas", () => {
 		expect(getSourceArea({ id: "screen:1:0", name: "Screen" })).toBeNull();
 		expect(getSourceArea(null)).toBeNull();
+	});
+});
+
+describe("createCropRegionForArea", () => {
+	const bounds = { x: 1920, y: 0, width: 1920, height: 1080 };
+
+	it("reads the area as fractions of its own display", () => {
+		expect(
+			createCropRegionForArea({ x: 2400, y: 270, width: 960, height: 540 }, bounds),
+		).toEqual({ x: 0.25, y: 0.25, width: 0.5, height: 0.5 });
+	});
+
+	it("gives no crop for an area that covers the display", () => {
+		expect(createCropRegionForArea({ ...bounds }, bounds)).toBeNull();
+	});
+
+	it("keeps the crop inside the frame when the area overhangs", () => {
+		const crop = createCropRegionForArea(
+			{ x: 2880, y: 540, width: 1920, height: 1080 },
+			bounds,
+		);
+		expect(crop).toEqual({ x: 0.5, y: 0.5, width: 0.5, height: 0.5 });
+	});
+
+	it("gives no crop without a display to measure against", () => {
+		expect(
+			createCropRegionForArea(
+				{ x: 0, y: 0, width: 100, height: 100 },
+				{ x: 0, y: 0, width: 0, height: 0 },
+			),
+		).toBeNull();
+	});
+});
+
+describe("supportsPortalAreaCrop", () => {
+	it("is for Wayland, where the portal picks the screen", () => {
+		expect(supportsPortalAreaCrop("linux", { XDG_SESSION_TYPE: "wayland" })).toBe(true);
+	});
+
+	it("leaves X11 and the other platforms to their own area capture", () => {
+		expect(supportsPortalAreaCrop("linux", { XDG_SESSION_TYPE: "x11" })).toBe(false);
+		expect(supportsPortalAreaCrop("win32", { XDG_SESSION_TYPE: "wayland" })).toBe(false);
+		expect(supportsPortalAreaCrop("darwin", {})).toBe(false);
 	});
 });

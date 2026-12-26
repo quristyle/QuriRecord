@@ -976,6 +976,7 @@ interface Window {
 				preserveProjectPath?: boolean;
 				hideOverlayCursorByDefault?: boolean;
 				captureSourceKind?: "screen" | "window";
+				captureCrop?: CaptureCropRegion | null;
 			},
 		) => Promise<{ success: boolean; webcamPath: string | null }>;
 		setCurrentRecordingSession: (
@@ -985,6 +986,7 @@ interface Window {
 				timeOffsetMs?: number;
 				hideOverlayCursorByDefault?: boolean;
 				captureSourceKind?: "screen" | "window";
+				captureCrop?: CaptureCropRegion | null;
 			},
 			options?: { preserveProjectPath?: boolean; supplemental?: boolean },
 		) => Promise<{ success: boolean }>;
@@ -996,6 +998,7 @@ interface Window {
 				timeOffsetMs?: number;
 				hideOverlayCursorByDefault?: boolean;
 				captureSourceKind?: "screen" | "window";
+				captureCrop?: CaptureCropRegion | null;
 			};
 		}>;
 		getCurrentVideoPath: () => Promise<{ success: boolean; path?: string }>;
@@ -1432,6 +1435,14 @@ interface CaptureArea {
 	height: number;
 }
 
+/** A part of the recorded frame, as fractions of its width and height. */
+interface CaptureCropRegion {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
 /** A window the capture picker can highlight, framed in global display points. */
 interface CapturePickerWindow extends CaptureArea {
 	/** The window's source id, `window:<windowId>:0`. */
@@ -1462,6 +1473,8 @@ interface ProcessedDesktopSource {
 	windowTitle?: string;
 	/** For area sources, the recorded part of the display. */
 	area?: CaptureArea;
+	/** Where that area sits in the frame, when the capture keeps the whole screen. */
+	cropRegion?: CaptureCropRegion;
 }
 
 interface CursorTelemetryPoint {

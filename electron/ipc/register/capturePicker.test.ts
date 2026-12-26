@@ -105,15 +105,41 @@ describe("selection-only picker IPC", () => {
 		expect(await first).toEqual({ success: false, canceled: true });
 		expect(await second).toEqual({ success: false, canceled: true });
 	});
-	it("keeps Wayland on the existing portal path without overlays or geometry probes", async () => {
+	it("keeps Wayland on the portal path, with no window list to probe", async () => {
 		Object.defineProperty(process, "platform", { value: "linux" });
 		vi.stubEnv("XDG_SESSION_TYPE", "wayland");
-		expect(await call("pick-capture-target", mocks.outsider)).toMatchObject({
+		const pending = call("pick-capture-target", mocks.outsider);
+		await vi.waitFor(() => expect(mocks.create).toHaveBeenCalledOnce());
+		await call("complete-capture-pick", mocks.overlay, { kind: "screen", displayId: 1 });
+		expect(await pending).toMatchObject({
 			success: true,
 			source: { id: "screen:linux-portal" },
 		});
-		expect(mocks.create).not.toHaveBeenCalled();
+		expect(await pending).not.toHaveProperty("source.cropRegion");
 		expect(mocks.list).not.toHaveBeenCalled();
+	});
+	it("carries an area drawn on Wayland as the crop the editor opens with", async () => {
+		Object.defineProperty(process, "platform", { value: "linux" });
+		vi.stubEnv("XDG_SESSION_TYPE", "wayland");
+		const pending = call("pick-capture-target", mocks.outsider);
+		await vi.waitFor(() => expect(mocks.create).toHaveBeenCalledOnce());
+		await call("complete-capture-pick", mocks.overlay, {
+			kind: "area",
+			x: 360,
+			y: 250,
+			width: 720,
+			height: 500,
+			displayId: 1,
+		});
+		expect(await pending).toMatchObject({
+			success: true,
+			source: {
+				id: "screen:linux-portal",
+				display_id: "1",
+				area: { x: 360, y: 250, width: 720, height: 500 },
+				cropRegion: { x: 0.25, y: 0.25, width: 0.5, height: 0.5 },
+			},
+		});
 	});
 });
 

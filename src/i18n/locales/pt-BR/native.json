@@ -68,5 +68,6 @@
 	"relinkRecordingInvalid": "Escolha uma gravação de vídeo que possa ser lida.",
 	"relinkRecordingTooShort": "Esta gravação é curta demais para as edições salvas.",
 	"relinkProjectChanged": "O projeto foi alterado durante a busca pela gravação. Tente novamente.",
-	"portalPickerHint": "Escolha uma tela ou janela no seletor do sistema ao iniciar a gravação. Para ficar só com uma parte, recorte no editor."
+	"portalPickerHint": "Escolha uma tela ou janela no seletor do sistema ao iniciar a gravação. Para ficar só com uma parte, recorte no editor.",
+	"portalAreaHint": "O editor abre recortado na área que você marcou. Escolha esta tela no seletor do sistema ao iniciar a gravação."
 }

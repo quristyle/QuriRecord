@@ -1,6 +1,7 @@
+import type { CaptureCropRegion } from "../../src/shared/captureCrop";
 import type { CursorVisualType } from "../../src/shared/cursorVisualTypes";
 
-export type { CursorVisualType };
+export type { CaptureCropRegion, CursorVisualType };
 
 /** A rectangle in global display points (top-left origin). */
 export type CaptureArea = {
@@ -19,6 +20,8 @@ export type SelectedSource = {
 	windowTitle?: string;
 	/** For area sources, the recorded part of the display. */
 	area?: CaptureArea;
+	/** Where that area sits in the frame, when the capture keeps the whole screen. */
+	cropRegion?: CaptureCropRegion;
 	[key: string]: unknown;
 };
 
@@ -98,6 +101,8 @@ export type RecordingSessionData = {
 	hideOverlayCursorByDefault?: boolean;
 	/** Display/area captures are "screen"; editor padding defaults differ per kind. */
 	captureSourceKind?: "screen" | "window";
+	/** The area the recording was taken for, which the editor opens cropped to. */
+	captureCrop?: CaptureCropRegion | null;
 };
 
 export type PauseSegment = {
@@ -111,6 +116,7 @@ export type RecordingSessionManifest = {
 	webcamFileName?: string | null;
 	timeOffsetMs?: number;
 	captureSourceKind?: RecordingSessionData["captureSourceKind"];
+	captureCrop?: RecordingSessionData["captureCrop"];
 };
 
 export type ProjectLibraryEntry = {

@@ -3,6 +3,7 @@ import { type MutableRefObject, useEffect, useRef } from "react";
 import { toast } from "@/components/ui/toast";
 import { translate as t } from "@/i18n/runtime";
 import { beginAppOperation, setDiagnosticView } from "@/lib/feedback/diagnostics";
+import type { CaptureCropRegion } from "@/shared/captureCrop";
 import { getPaddingPreference, loadEditorPreferences } from "../editorPreferences";
 import { fromFileUrl, resolveVideoUrl } from "../projectPersistence";
 import { isWindowsWindowRecording } from "../projectPersistenceUtils";
@@ -17,6 +18,7 @@ type SessionPresentation = {
 	hideOverlayCursorByDefault?: boolean;
 	captureSourceKind?: CaptureSourceKind;
 	nativeCaptureUnavailable?: boolean;
+	captureCrop?: CaptureCropRegion | null;
 };
 
 export type PreparedProject = { project: unknown; path?: string; recovered?: boolean };

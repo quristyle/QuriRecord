@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CaptureCropRegion, normalizeCaptureCropRegion } from "@/shared/captureCrop";
 import type { AspectRatio } from "@/utils/aspectRatioUtils";
 import type { loadEditorPreferences } from "../editorPreferences";
 import type { TimelineEditorHandle } from "../timeline/TimelineEditor";
@@ -9,6 +10,7 @@ type SessionPresentation = {
 	hideOverlayCursorByDefault?: boolean;
 	captureSourceKind?: CaptureSourceKind;
 	nativeCaptureUnavailable?: boolean;
+	captureCrop?: CaptureCropRegion | null;
 };
 
 export function useEditorUiState(
@@ -79,10 +81,13 @@ export function useEditorUiState(
 		(session: SessionPresentation | null | undefined) => {
 			setSessionShowCursorOverride(session?.hideOverlayCursorByDefault ? false : null);
 			setSessionCaptureSourceKind(session?.captureSourceKind ?? null);
+			// An area picked on Wayland is recorded whole, so it arrives as a crop.
+			const captureCrop = normalizeCaptureCropRegion(session?.captureCrop);
+			if (captureCrop) setCropRegion(captureCrop);
 			setSessionNativeCaptureUnavailable(Boolean(session?.nativeCaptureUnavailable));
 			setNativeCaptureUnavailableModalOpen(Boolean(session?.nativeCaptureUnavailable));
 		},
-		[],
+		[setCropRegion],
 	);
 	const handleOpenCropEditor = useCallback(() => {
 		cropSnapshotRef.current = { ...cropRegion };

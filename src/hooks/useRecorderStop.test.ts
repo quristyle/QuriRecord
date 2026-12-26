@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { CaptureCropRegion } from "@/shared/captureCrop";
 import { RecordingFileWriter } from "./recordingFileWriter";
 import type { NativeCaptureStopResult } from "./recordingNativeCleanup";
 import { useRecorderEditorSession } from "./useRecorderEditorSession";
@@ -38,6 +39,7 @@ function createContext() {
 		webcamTimeOffsetMs: { current: 0 },
 		hideEditorOverlayCursorByDefault: { current: false },
 		captureSourceKind: { current: "window" as "screen" | "window" },
+		captureCropRegion: { current: null as CaptureCropRegion | null },
 		storeMicrophoneSidecar: vi.fn().mockResolvedValue(true),
 		mediaRecorder: { current: null as MediaRecorder | null },
 		screenWriter: { current: null as RecordingFileWriter | null },

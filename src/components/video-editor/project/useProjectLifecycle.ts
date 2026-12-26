@@ -9,6 +9,7 @@ import {
 	useRef,
 } from "react";
 import { toast } from "@/components/ui/toast";
+import type { CaptureCropRegion } from "@/shared/captureCrop";
 import type { AspectRatio } from "@/utils/aspectRatioUtils";
 import type { EditorHistoryStack } from "../editorHistory";
 import { persistEditorHistory, restoreEditorHistory } from "../editorHistoryPersistence";
@@ -47,7 +48,11 @@ type Input = {
 	setDuration: Dispatch<SetStateAction<number>>;
 	applySessionPresentation: (
 		session:
-			| { hideOverlayCursorByDefault?: boolean; nativeCaptureUnavailable?: boolean }
+			| {
+					hideOverlayCursorByDefault?: boolean;
+					nativeCaptureUnavailable?: boolean;
+					captureCrop?: CaptureCropRegion | null;
+			  }
 			| null
 			| undefined,
 	) => void;
@@ -86,11 +91,7 @@ export function useProjectLifecycle(input: Input) {
 	} | null>(null);
 
 	const applyLoadedProject = useCallback(
-		async (
-			candidate: unknown,
-			path?: string | null,
-			options?: ApplyProjectOptions,
-		) => {
+		async (candidate: unknown, path?: string | null, options?: ApplyProjectOptions) => {
 			const isCurrent = options?.isCurrent ?? (() => true);
 			const current = inputRef.current;
 			const { project, appearance, timeline, refs } = current;
