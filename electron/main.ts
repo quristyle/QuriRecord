@@ -22,6 +22,7 @@ import { createAppLinkRelay, findActivationLink, shouldForwardPlainLaunch } from
 import { initializeInstanceSession, RECORDINGS_DIR, usesPrimaryInstanceSession } from "./appPaths";
 import { appProtocol } from "./appProtocol";
 import { readAppSetting, writeAppSetting } from "./appSettingsStore";
+import { initializeAppUpdater } from "./appUpdater";
 import { showCursor } from "./cursorHider";
 import {
 	desktopPresenceNeedsTray,
@@ -1274,6 +1275,7 @@ app.whenReady().then(async () => {
 		stopIcon: getAppImage("rec-button.png").resize({ width: 16, height: 16 }),
 	});
 	setupApplicationMenu();
+	initializeAppUpdater();
 	await Promise.all([
 		ensureRecordingsDir(),
 		!VITE_DEV_SERVER_URL

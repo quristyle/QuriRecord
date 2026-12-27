@@ -306,13 +306,19 @@ describe("desktop distribution notices", () => {
 
 	it("runs notice preparation and adds an external license resource in desktop and Store configurations", async () => {
 		const base = JSON5.parse(await readFile(path.join(root, "electron-builder.json5"), "utf8"));
-		expect(base.publish).toBeNull();
+		// The desktop build carries update metadata; the Store updates its own way.
+		expect(base.publish).toEqual({
+			provider: "github",
+			owner: "quristyle",
+			repo: "QuriRecord",
+		});
 		const store = storeConfiguration(undefined, {
 			QURIRECORD_STORE_IDENTITY_NAME: "12345.TestQuriRecord",
 			QURIRECORD_STORE_PUBLISHER: "CN=00000000-0000-0000-0000-000000000000",
 			QURIRECORD_STORE_PUBLISHER_DISPLAY_NAME: "Test",
 			QURIRECORD_STORE_VERSION: "2.0.1",
 		});
+		expect(store.publish).toBeNull();
 		for (const config of [base, store]) {
 			expect(config.beforePack).toBe("./scripts/prepare-distribution-notices.mjs");
 			expect(config.extraResources).toContainEqual({

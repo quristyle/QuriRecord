@@ -1,6 +1,7 @@
 import { Select as HeroSelect, Label, ListBox } from "@heroui/react";
 import { ApplicationSettings } from "@/components/auth/ApplicationSettings";
 import { RecordingPermissionsSettings } from "@/components/auth/RecordingPermissionsSettings";
+import { UpdateSettings } from "@/components/auth/UpdateSettings";
 import { ChoiceGroup, ChoiceItem } from "@/components/ui/choice-group";
 import { LanguageFlag } from "@/components/ui/language-flag";
 import { SlidingListBox } from "@/components/ui/select";
@@ -52,12 +53,8 @@ export function AppSettings(props: Props) {
 		onAutoApplyFreshRecordingAutoZoomsChange,
 	} = props;
 	const { tSettings, t } = useSettingsTranslations();
-	const {
-		activeMotionPresetId,
-		applyMotionPreset,
-		themePreference,
-		setThemePreference,
-	} = props.app;
+	const { activeMotionPresetId, applyMotionPreset, themePreference, setThemePreference } =
+		props.app;
 	const { locale, setLocale } = useI18n();
 	return (
 		<SettingsSections categories={["general", "shortcuts", "permissions", "motion"]}>
@@ -137,6 +134,7 @@ export function AppSettings(props: Props) {
 					</HeroSelect.Popover>
 				</HeroSelect>
 				<ApplicationSettings />
+				<UpdateSettings />
 			</SettingsCategory>
 			<SettingsCategory category="motion">
 				<section className="flex flex-col gap-6">

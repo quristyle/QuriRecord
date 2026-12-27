@@ -191,7 +191,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for name in "QuriRecord-$VER-windows-x64.exe" "QuriRecord-$VER-windows-x64.zip"; do
+          for name in "QuriRecord-$VER-windows-x64.exe" "QuriRecord-$VER-windows-x64.zip" "latest.yml"; do
             [ -f "release/$name" ] || { echo "::error::release/$name 이 없다. electron-builder.json5 의 artifactName 을 확인할 것."; exit 1; }
             cp "release/$name" "out/$name"
           done
@@ -276,9 +276,10 @@ jobs:
       - name: 올릴 것만 추려 내기
         run: |
           set -euo pipefail
-          name="QuriRecord-$VER-linux-x64.AppImage"
-          [ -f "release/$name" ] || { echo "::error::release/$name 이 없다. electron-builder.json5 의 artifactName 을 확인할 것."; exit 1; }
-          cp "release/$name" "out/$name"
+          for name in "QuriRecord-$VER-linux-x64.AppImage" "latest-linux.yml"; do
+            [ -f "release/$name" ] || { echo "::error::release/$name 이 없다. electron-builder.json5 의 artifactName 을 확인할 것."; exit 1; }
+            cp "release/$name" "out/$name"
+          done
           ls -lh out/
 
       - uses: actions/upload-artifact@v4
@@ -316,7 +317,7 @@ jobs:
             exit 1
           fi
           count=$(find out -mindepth 1 -maxdepth 1 -type f | wc -l)
-          [ "$count" = "5" ] || { echo "::error::자산이 5개가 아니다: ${count}개"; exit 1; }
+          [ "$count" = "7" ] || { echo "::error::자산이 7개가 아니다: ${count}개"; exit 1; }
 
       - name: GitHub Release 만들기 (있으면 덮어쓰기)
         # 같은 태그로 다시 돌릴 수 있어야 한다. 한쪽 OS 만 실패해서 재실행하는

@@ -657,5 +657,22 @@
 	},
 	"annotation": {
 		"delete": "Delete Annotation"
+	},
+	"update": {
+		"title": "Updates",
+		"automatic": "Automatic updates",
+		"automaticDescription": "Find new versions, download them, and install when QuriRecord closes.",
+		"currentVersion": "Current version {{version}}",
+		"check": "Check now",
+		"checking": "Checking…",
+		"latest": "QuriRecord is up to date.",
+		"available": "Version {{version}} is available.",
+		"download": "Download",
+		"downloading": "Downloading… {{percent}}%",
+		"ready": "Version {{version}} is ready. Restart to install it.",
+		"install": "Restart and install",
+		"failed": "Could not check for updates.",
+		"unsupported": "This build cannot update itself. Get the new version from the downloads page.",
+		"downloads": "Open the downloads page"
 	}
 }

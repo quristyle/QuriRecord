@@ -653,5 +653,22 @@
 	},
 	"annotation": {
 		"delete": "Elimina annotazione"
+	},
+	"update": {
+		"title": "Aggiornamenti",
+		"automatic": "Aggiornamenti automatici",
+		"automaticDescription": "Trova le nuove versioni, le scarica e le installa alla chiusura di QuriRecord.",
+		"currentVersion": "Versione attuale {{version}}",
+		"check": "Controlla ora",
+		"checking": "Controllo…",
+		"latest": "QuriRecord è aggiornato.",
+		"available": "La versione {{version}} è disponibile.",
+		"download": "Scarica",
+		"downloading": "Download… {{percent}} %",
+		"ready": "La versione {{version}} è pronta. Riavvia per installarla.",
+		"install": "Riavvia e installa",
+		"failed": "Impossibile controllare gli aggiornamenti.",
+		"unsupported": "Questa versione non può aggiornarsi da sola. Scarica la nuova dalla pagina dei download.",
+		"downloads": "Apri la pagina dei download"
 	}
 }

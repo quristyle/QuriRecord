@@ -653,5 +653,22 @@
 	},
 	"annotation": {
 		"delete": "Xóa chú thích"
+	},
+	"update": {
+		"title": "Cập nhật",
+		"automatic": "Tự động cập nhật",
+		"automaticDescription": "Tự tìm bản mới, tải về và cài khi đóng QuriRecord.",
+		"currentVersion": "Phiên bản hiện tại {{version}}",
+		"check": "Kiểm tra ngay",
+		"checking": "Đang kiểm tra…",
+		"latest": "QuriRecord đã là bản mới nhất.",
+		"available": "Đã có phiên bản {{version}}.",
+		"download": "Tải về",
+		"downloading": "Đang tải… {{percent}}%",
+		"ready": "Phiên bản {{version}} đã sẵn sàng. Khởi động lại để cài.",
+		"install": "Khởi động lại và cài",
+		"failed": "Không kiểm tra được bản cập nhật.",
+		"unsupported": "Bản này không tự cập nhật được. Hãy tải bản mới ở trang tải về.",
+		"downloads": "Mở trang tải về"
 	}
 }

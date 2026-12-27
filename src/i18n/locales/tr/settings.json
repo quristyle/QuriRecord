@@ -653,5 +653,22 @@
 	},
 	"annotation": {
 		"delete": "Açıklamayı Sil"
+	},
+	"update": {
+		"title": "Güncellemeler",
+		"automatic": "Otomatik güncelleme",
+		"automaticDescription": "Yeni sürümleri bulur, indirir ve QuriRecord kapanırken kurar.",
+		"currentVersion": "Geçerli sürüm {{version}}",
+		"check": "Şimdi denetle",
+		"checking": "Denetleniyor…",
+		"latest": "QuriRecord güncel.",
+		"available": "{{version}} sürümü var.",
+		"download": "İndir",
+		"downloading": "İndiriliyor… %{{percent}}",
+		"ready": "{{version}} sürümü hazır. Kurmak için yeniden başlatın.",
+		"install": "Yeniden başlat ve kur",
+		"failed": "Güncellemeler denetlenemedi.",
+		"unsupported": "Bu sürüm kendini güncelleyemez. Yenisini indirme sayfasından alın.",
+		"downloads": "İndirme sayfasını aç"
 	}
 }

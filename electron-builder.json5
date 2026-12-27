@@ -106,7 +106,16 @@
       "to": "assets/wallpapers"
     }
   ],
-  "publish": null,
+  // What the in-app updater reads. Only a configured provider makes
+  // electron-builder write latest.yml / latest-linux.yml beside the installers
+  // and app-update.yml into the package; without the latter electron-updater
+  // fails on the first check. Builds still run with --publish never: the release
+  // job in .github/workflows/release.yml remains the only thing that uploads.
+  "publish": {
+    "provider": "github",
+    "owner": "quristyle",
+    "repo": "QuriRecord"
+  },
 
   "mac": {
     // onnxruntime-node ships every platform in one tarball; keep only this one.

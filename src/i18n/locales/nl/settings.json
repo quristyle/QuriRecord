@@ -653,5 +653,22 @@
 	},
 	"annotation": {
 		"delete": "Annotatie verwijderen"
+	},
+	"update": {
+		"title": "Updates",
+		"automatic": "Automatische updates",
+		"automaticDescription": "Zoekt nieuwe versies, downloadt ze en installeert bij het sluiten van QuriRecord.",
+		"currentVersion": "Huidige versie {{version}}",
+		"check": "Nu controleren",
+		"checking": "Bezig met controleren…",
+		"latest": "QuriRecord is up-to-date.",
+		"available": "Versie {{version}} is beschikbaar.",
+		"download": "Downloaden",
+		"downloading": "Bezig met downloaden… {{percent}} %",
+		"ready": "Versie {{version}} staat klaar. Herstart om te installeren.",
+		"install": "Herstarten en installeren",
+		"failed": "Kon niet op updates controleren.",
+		"unsupported": "Deze versie kan zichzelf niet bijwerken. Haal de nieuwe van de downloadpagina.",
+		"downloads": "Downloadpagina openen"
 	}
 }

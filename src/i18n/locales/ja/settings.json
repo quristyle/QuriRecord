@@ -653,5 +653,22 @@
 	},
 	"annotation": {
 		"delete": "注釈を削除"
+	},
+	"update": {
+		"title": "アップデート",
+		"automatic": "自動アップデート",
+		"automaticDescription": "新しいバージョンを自動で探して取得し、QuriRecord を閉じるときに適用します。",
+		"currentVersion": "現在のバージョン {{version}}",
+		"check": "今すぐ確認",
+		"checking": "確認中…",
+		"latest": "最新のバージョンです。",
+		"available": "バージョン {{version}} があります。",
+		"download": "ダウンロード",
+		"downloading": "ダウンロード中… {{percent}}%",
+		"ready": "バージョン {{version}} の準備ができました。再起動すると適用されます。",
+		"install": "再起動して適用",
+		"failed": "アップデートを確認できませんでした。",
+		"unsupported": "このビルドは自動更新できません。ダウンロードページから新しい版を入手してください。",
+		"downloads": "ダウンロードページを開く"
 	}
 }

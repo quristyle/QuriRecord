@@ -50,5 +50,12 @@ QuriRecord-<ver>-windows-x64.zip                 포터블
 QuriRecord-<ver>-linux-x64.AppImage
 QuriRecord-<ver>-ffmpeg-sources-windows-x64.zip  GPL 대응 소스
 QuriRecord-<ver>-ffmpeg-sources-linux-x64.zip
+latest.yml                                       자동 업데이트(Windows)
+latest-linux.yml                                 자동 업데이트(AppImage)
 ```
+
+앱은 이 둘을 읽어 스스로 새 판을 찾습니다. 설정 → 애플리케이션의 **업데이트**에서
+자동 업데이트를 끄거나 지금 확인할 수 있고, 내려받은 판은 앱을 닫을 때 설치됩니다.
+스스로 갈아 끼우지 못하는 자리(개발 실행 · macOS · AppImage 가 아닌 리눅스)에서는
+같은 화면이 [자료실](https://jsini.co.kr/ko/downloads)로 보냅니다.
 

@@ -189,6 +189,8 @@ export default defineConfig(({ command, mode }) => {
 											external: [
 												// Node 22 omits this Electron runtime module from builtinModules.
 												"node:sqlite",
+												// Dynamic requires inside; it ships as a real dependency.
+												"electron-updater",
 												"ffmpeg-static",
 												"uiohook-napi",
 												"sherpa-onnx-node",

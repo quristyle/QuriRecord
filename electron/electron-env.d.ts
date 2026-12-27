@@ -1240,6 +1240,16 @@ interface Window {
 			message?: string;
 			error?: string;
 		}>;
+		getUpdateState: () => Promise<import("./appUpdater").UpdateState>;
+		setAutomaticUpdates: (
+			enabled: boolean,
+		) => ReturnType<Window["electronAPI"]["getUpdateState"]>;
+		checkForUpdates: () => ReturnType<Window["electronAPI"]["getUpdateState"]>;
+		downloadUpdate: () => ReturnType<Window["electronAPI"]["getUpdateState"]>;
+		installUpdate: () => ReturnType<Window["electronAPI"]["getUpdateState"]>;
+		onUpdateState: (
+			callback: (state: import("./appUpdater").UpdateState) => void,
+		) => () => void;
 		getApplicationPreferences: () => Promise<{
 			success: boolean;
 			showInDock: boolean;

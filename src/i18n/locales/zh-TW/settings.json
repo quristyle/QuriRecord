@@ -653,5 +653,22 @@
 	},
 	"annotation": {
 		"delete": "刪除註釋"
+	},
+	"update": {
+		"title": "更新",
+		"automatic": "自動更新",
+		"automaticDescription": "自動尋找並下載新版本，關閉 QuriRecord 時安裝。",
+		"currentVersion": "目前版本 {{version}}",
+		"check": "立即檢查",
+		"checking": "檢查中…",
+		"latest": "已是最新版本。",
+		"available": "有新版本 {{version}}。",
+		"download": "下載",
+		"downloading": "下載中… {{percent}}%",
+		"ready": "版本 {{version}} 已就緒，重新啟動後安裝。",
+		"install": "重新啟動並安裝",
+		"failed": "無法檢查更新。",
+		"unsupported": "此版本無法自行更新，請到下載頁面取得新版本。",
+		"downloads": "開啟下載頁面"
 	}
 }

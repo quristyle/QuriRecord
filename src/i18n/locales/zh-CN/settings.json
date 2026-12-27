@@ -653,5 +653,22 @@
 	},
 	"annotation": {
 		"delete": "删除注释"
+	},
+	"update": {
+		"title": "更新",
+		"automatic": "自动更新",
+		"automaticDescription": "自动查找并下载新版本，关闭 QuriRecord 时安装。",
+		"currentVersion": "当前版本 {{version}}",
+		"check": "立即检查",
+		"checking": "正在检查…",
+		"latest": "已是最新版本。",
+		"available": "有新版本 {{version}}。",
+		"download": "下载",
+		"downloading": "正在下载… {{percent}}%",
+		"ready": "版本 {{version}} 已就绪，重启后安装。",
+		"install": "重启并安装",
+		"failed": "无法检查更新。",
+		"unsupported": "此版本无法自行更新，请到下载页面获取新版本。",
+		"downloads": "打开下载页面"
 	}
 }

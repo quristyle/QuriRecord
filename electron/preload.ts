@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type { PreviewProxyProfile } from "../src/lib/preview-proxy/profile";
-import type { CaptureCropRegion } from "../src/shared/captureCrop";
 import type { CaptionModelDownloadProgress, CaptionModelId } from "../src/shared/captionModels";
+import type { CaptureCropRegion } from "../src/shared/captureCrop";
 import type { WebcamCartoonModelProgress } from "../src/shared/webcamCartoonModel";
 import type { HudOverlayRegion } from "./hudOverlayBounds";
 import type { RecordingSessionData } from "./ipc/types";
@@ -1131,6 +1131,16 @@ contextBridge.exposeInMainWorld("electronAPI", {
 	},
 	openProjectsDirectory: () => {
 		return ipcRenderer.invoke("open-projects-directory");
+	},
+	getUpdateState: () => ipcRenderer.invoke("get-update-state"),
+	setAutomaticUpdates: (enabled: boolean) => ipcRenderer.invoke("set-automatic-updates", enabled),
+	checkForUpdates: () => ipcRenderer.invoke("check-for-updates"),
+	downloadUpdate: () => ipcRenderer.invoke("download-update"),
+	installUpdate: () => ipcRenderer.invoke("install-update"),
+	onUpdateState: (callback: (state: unknown) => void) => {
+		const listener = (_event: unknown, state: unknown) => callback(state);
+		ipcRenderer.on("update-state", listener);
+		return () => ipcRenderer.removeListener("update-state", listener);
 	},
 	getApplicationPreferences: () => ipcRenderer.invoke("get-application-preferences"),
 	setApplicationPreferences: (patch: {
