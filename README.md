@@ -10,7 +10,7 @@
 - 커서 움직임을 보고 확대 구간을 자동 제안
 - 커서 효과, 배경·여백·그림자, 자막, 주석, 블러
 - 타임라인 편집 — 자르기, 속도 조절, 여러 클립 합치기
-- MP4 · GIF 내보내기 (기기에 저장)
+- MP4 · GIF 내보내기 
 - 자막은 기기 안에서 생성 (whisper.cpp / Parakeet)
 
 녹화 패널은 트레이에 상주합니다. 마이크·카메라·카운트다운·홈·설정은 트레이 아이콘을 우클릭하면 나옵니다.
@@ -52,10 +52,3 @@ QuriRecord-<ver>-ffmpeg-sources-windows-x64.zip  GPL 대응 소스
 QuriRecord-<ver>-ffmpeg-sources-linux-x64.zip
 ```
 
-자료실 화면이 이 이름 그대로 찾으므로 바꾸려면 사이트 쪽과 함께 바꿔야 합니다.
-
-최초 1회 설정: 저장소 Secrets에 `SITE_DISPATCH_TOKEN`(quristyle/Funeralv2 쓰기 권한 PAT)을 넣습니다. 없어도 릴리스는 나가며, 자료실만 다음 배포 때 따라 올라갑니다.
-
-## 라이선스
-
-[AGPL-3.0](./LICENSE.md). [Recordly](https://github.com/webadderallorg/Recordly)의 포크이며, 그 원본은 [OpenScreen](https://github.com/siddharthvaddem/openscreen)입니다. 서드파티 고지는 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)를 참고하세요.

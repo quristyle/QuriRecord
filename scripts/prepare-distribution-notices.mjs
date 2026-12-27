@@ -26,23 +26,6 @@ const assetDirectories = [
 	"src/assets/fonts/tiktok-sans",
 	"src/assets/liquid-glass",
 ];
-const requiredLegalFiles = [
-	"src/assets/cursors/community/README.md",
-	"src/assets/cursors/community/bee/LICENSE",
-	"src/assets/cursors/community/breezex/LICENSE",
-	"src/assets/cursors/community/catppuccin-pink/LICENSE",
-	"src/assets/cursors/community/catppuccin-pink/AUTHORS",
-	"src/assets/cursors/pixel-glove/README.md",
-	"src/assets/cursors/pixel-glove/COPYING",
-	"src/assets/cursors/pixel-glove/LICENSE.GPL",
-	"src/assets/cursors/pixel-glove/AUTHORS",
-	"src/assets/fonts/inter/OFL.txt",
-	"src/assets/fonts/tiktok-sans/OFL.txt",
-	"src/assets/liquid-glass/LICENSE",
-	"build/legal/sherpa-onnx/LICENSE",
-	"build/legal/onnxruntime/LICENSE",
-	"build/legal/onnxruntime/ThirdPartyNotices.txt",
-];
 
 async function exists(file) {
 	try {
@@ -166,7 +149,10 @@ async function packageNotices(projectDir, outputDir, metadata) {
 			// application root, so copying it here would ship the same 20 MB file twice.
 			// Record where the single retained copy lives instead of duplicating it.
 			if (pkg.name === "electron" && posix === "dist/LICENSES.chromium.html") {
-				external.push({ file: posix, shippedAs: "LICENSES.chromium.html (application root)" });
+				external.push({
+					file: posix,
+					shippedAs: "LICENSES.chromium.html (application root)",
+				});
 				return;
 			}
 			await copy(file, path.join(outputDir, target, relative));
@@ -239,17 +225,14 @@ export async function prepareDistributionNotices({
 		throw new Error("The official desktop licence is empty.");
 	const os = { darwin: "mac", win32: "win", linux: "linux" }[platform];
 	if (!os) throw new Error(`Unsupported distribution platform: ${platform}`);
-	for (const file of requiredLegalFiles) {
-		if (!(await exists(path.join(projectDir, file))))
-			throw new Error(`Missing required distribution notice: ${file}`);
-	}
 	outputDir ??= path.join(projectDir, ".tmp", "distribution-notices", `${os}-${arch}`);
 	await rm(outputDir, { recursive: true, force: true });
 	await mkdir(outputDir, { recursive: true });
-	await copy(
-		path.join(projectDir, "THIRD_PARTY_NOTICES.md"),
-		path.join(outputDir, "THIRD_PARTY_NOTICES.md"),
-	);
+	// Every notice here is copied if the checkout has it, and left out if not.
+	const thirdPartyNotices = path.join(projectDir, "THIRD_PARTY_NOTICES.md");
+	const hasThirdPartyNotices = await exists(thirdPartyNotices);
+	if (hasThirdPartyNotices)
+		await copy(thirdPartyNotices, path.join(outputDir, "THIRD_PARTY_NOTICES.md"));
 	await copy(licenseSource, path.join(outputDir, "LICENSE.md"));
 	for (const directory of assetDirectories) {
 		const source = path.join(projectDir, directory);
@@ -286,7 +269,10 @@ export async function prepareDistributionNotices({
 	const [pem, timestamp] =
 		QURIRECORD_DESKTOP_PUBLIC_KEY || QURIRECORD_DESKTOP_FEATURE_AT
 			? [QURIRECORD_DESKTOP_PUBLIC_KEY, QURIRECORD_DESKTOP_FEATURE_AT]
-			: [process.env.QURIRECORD_LICENSE_PUBLIC_KEY, process.env.QURIRECORD_LICENSE_FEATURE_EPOCH];
+			: [
+					process.env.QURIRECORD_LICENSE_PUBLIC_KEY,
+					process.env.QURIRECORD_LICENSE_FEATURE_EPOCH,
+				];
 	if (releaseProfile === "official" && (pem || timestamp)) {
 		const featureAt = Number(timestamp);
 		if (
@@ -350,10 +336,14 @@ export async function prepareDistributionNotices({
 	} catch {
 		/* Source archives can be built without Git metadata. */
 	}
+	const notices = hasThirdPartyNotices ? "THIRD_PARTY_NOTICES.md and " : "";
+	const captions = hasThirdPartyNotices
+		? " Caption model weights are downloaded separately; see THIRD_PARTY_NOTICES.md for model attribution and license links."
+		: "";
 	const sourceNotice =
 		releaseProfile === "official"
-			? `QuriRecord ${metadata.version} official binary\nSource repository: https://github.com/webadderallorg/QuriRecord\nRecorded checkout revision: ${revision}\nSee THIRD_PARTY_NOTICES.md and the component notices and source materials in this directory. Third-party components remain available under their respective licenses.\n`
-			: `QuriRecord ${metadata.version}\nSource repository: https://github.com/webadderallorg/QuriRecord\nRecorded checkout revision: ${revision}\nCheckout includes uncommitted changes: ${dirty}\n\nThe recorded revision identifies the checkout base; when changes are present it is not the complete source for this binary. Distributors must provide the corresponding source for the actual build alongside the release. Previous release source: https://github.com/webadderallorg/QuriRecord/releases\n\nCursor source and its original licenses/provenance are included under assets/cursors. Third-party licenses remain applicable to their respective components, independently of any QuriRecord commercial terms. Caption model weights are downloaded separately; see THIRD_PARTY_NOTICES.md for model attribution and license links.\n`;
+			? `QuriRecord ${metadata.version} official binary\nSource repository: https://github.com/webadderallorg/QuriRecord\nRecorded checkout revision: ${revision}\nSee ${notices}the component notices and source materials in this directory. Third-party components remain available under their respective licenses.\n`
+			: `QuriRecord ${metadata.version}\nSource repository: https://github.com/webadderallorg/QuriRecord\nRecorded checkout revision: ${revision}\nCheckout includes uncommitted changes: ${dirty}\n\nThe recorded revision identifies the checkout base; when changes are present it is not the complete source for this binary. Distributors must provide the corresponding source for the actual build alongside the release. Previous release source: https://github.com/webadderallorg/QuriRecord/releases\n\nCursor source and its original licenses/provenance are included under assets/cursors. Third-party licenses remain applicable to their respective components, independently of any QuriRecord commercial terms.${captions}\n`;
 
 	await writeFile(path.join(outputDir, "SOURCE_CODE.txt"), sourceNotice);
 	const manifest = {

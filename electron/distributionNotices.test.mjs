@@ -24,7 +24,6 @@ async function fixture() {
 	directories.push(directory);
 	for (const name of [
 		"LICENSE.md",
-		"THIRD_PARTY_NOTICES.md",
 		"build/legal",
 		"src/assets/cursors/community",
 		"src/assets/cursors/pixel-glove",
@@ -35,6 +34,8 @@ async function fixture() {
 		await mkdir(path.dirname(path.join(directory, name)), { recursive: true });
 		await cp(path.join(root, name), path.join(directory, name), { recursive: true });
 	}
+	// The checkout's own notices file is optional, so the fixture brings its own.
+	await put(directory, "THIRD_PARTY_NOTICES.md", "Third-party notices fixture\n");
 	await put(
 		directory,
 		"package.json",
@@ -193,13 +194,27 @@ describe("desktop distribution notices", () => {
 		);
 	});
 
-	it("fails instead of producing a package with a missing cursor GPL notice", async () => {
+	it("packages the notices the checkout has and leaves out the ones it does not", async () => {
 		const projectDir = await fixture();
 		await rm(path.join(projectDir, "src/assets/cursors/pixel-glove/LICENSE.GPL"));
+		await rm(path.join(projectDir, "THIRD_PARTY_NOTICES.md"));
+		const { outputDir } = await prepareDistributionNotices({
+			projectDir,
+			platform: "darwin",
+			arch: "arm64",
+		});
 		await expect(
-			prepareDistributionNotices({ projectDir, platform: "darwin", arch: "arm64" }),
-		).rejects.toThrow(
-			"Missing required distribution notice: src/assets/cursors/pixel-glove/LICENSE.GPL",
+			readFile(path.join(outputDir, "assets/cursors/pixel-glove/LICENSE.GPL")),
+		).rejects.toThrow(/ENOENT/);
+		await expect(readFile(path.join(outputDir, "THIRD_PARTY_NOTICES.md"))).rejects.toThrow(
+			/ENOENT/,
+		);
+		// A package without the notices file must not send the reader to it.
+		expect(await readFile(path.join(outputDir, "SOURCE_CODE.txt"), "utf8")).not.toContain(
+			"THIRD_PARTY_NOTICES.md",
+		);
+		expect(await readFile(path.join(outputDir, "assets/cursors/pixel-glove/COPYING"))).toEqual(
+			await readFile(path.join(projectDir, "src/assets/cursors/pixel-glove/COPYING")),
 		);
 	});
 

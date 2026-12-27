@@ -20,8 +20,8 @@ import {
 import { activateFromDesktopIcon } from "./appActivation";
 import { createAppLinkRelay, findActivationLink, shouldForwardPlainLaunch } from "./appLinkRelay";
 import { initializeInstanceSession, RECORDINGS_DIR, usesPrimaryInstanceSession } from "./appPaths";
-import { readAppSetting, writeAppSetting } from "./appSettingsStore";
 import { appProtocol } from "./appProtocol";
+import { readAppSetting, writeAppSetting } from "./appSettingsStore";
 import { showCursor } from "./cursorHider";
 import {
 	desktopPresenceNeedsTray,
@@ -77,6 +77,7 @@ import {
 import { shouldGrantDisplayCapture, shouldGrantMediaPermission } from "./permissionPolicy";
 import { ensurePackagedRendererServer, getPackagedRendererBaseUrl } from "./rendererServer";
 import { createSaveBeforeCloseController } from "./saveBeforeClose";
+import { createTrayDoubleClickDetector, platformReportsTrayDoubleClick } from "./trayDoubleClick";
 
 import {
 	beginHudCaptureProtection,
@@ -702,17 +703,21 @@ function createTray() {
 	tray = new Tray(getDefaultTrayIcon());
 	if (process.platform === "darwin") tray.setIgnoreDoubleClickEvents(true);
 	const activate = activateDesktopEntryPoint;
+	const openHome = () => openProjectDashboardFromMain?.("projects");
+	const countTrayClick = createTrayDoubleClickDetector();
 	tray.on("click", (event) => {
 		if (!isPrimaryTrayClick(event)) {
 			return;
 		}
 
 		activate();
+		// Where the tray reports no double click of its own, pair the clicks here.
+		if (!platformReportsTrayDoubleClick(process.platform) && countTrayClick()) openHome();
 	});
 
 	// Double-click opens Home, the same destination as the menu's Home item.
 	// macOS ignores double clicks above, by its own convention.
-	tray.on("double-click", () => openProjectDashboardFromMain?.("projects"));
+	tray.on("double-click", openHome);
 
 	if (process.platform === "win32" || process.platform === "darwin") {
 		tray.on("right-click", () => {

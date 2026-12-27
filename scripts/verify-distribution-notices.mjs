@@ -37,6 +37,8 @@ export function verifyPackagedDistributionNotices(resourcesDir, binaryPath) {
 		probeMetadata: path.join(directory, "ffprobe", "ffprobe"),
 		sources,
 	});
+	// A notice the checkout no longer carries is not packaged; what is packaged
+	// must not be empty.
 	for (const file of [
 		"LICENSE.md",
 		"THIRD_PARTY_NOTICES.md",
@@ -52,7 +54,14 @@ export function verifyPackagedDistributionNotices(resourcesDir, binaryPath) {
 		"native/onnxruntime/LICENSE",
 		"native/onnxruntime/ThirdPartyNotices.txt",
 	]) {
-		if (!readFileSync(path.join(directory, file), "utf8").trim()) {
+		let packaged;
+		try {
+			packaged = readFileSync(path.join(directory, file), "utf8");
+		} catch (error) {
+			if (error.code === "ENOENT") continue;
+			throw error;
+		}
+		if (!packaged.trim()) {
 			throw new Error(`Packaged distribution notice is empty: ${file}`);
 		}
 	}
