@@ -146,6 +146,10 @@ export function ApplicationSettings() {
 								preferences.launchAtLogin,
 								false,
 								(launchAtLogin) => void run({ launchAtLogin }),
+								t(
+									"settings.application.launchDescription",
+									"Open QuriRecord automatically when you sign in to your computer.",
+								),
 							)}
 						{preferences.linuxX11OnWaylandSupported &&
 							toggle(

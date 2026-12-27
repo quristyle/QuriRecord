@@ -1,6 +1,11 @@
 import { app, BrowserWindow, ipcMain, Menu, type NativeImage } from "electron";
 import { readAppSetting, writeAppSetting } from "./appSettingsStore";
 import { createDockVisibilityController } from "./dockVisibility";
+import {
+	isLinuxAutoLaunchEnabled,
+	refreshLinuxAutoLaunch,
+	setLinuxAutoLaunch,
+} from "./linuxAutoLaunch";
 import { LINUX_X11_ON_WAYLAND_KEY, supportsLinuxX11OnWayland } from "./linuxOzonePlatform";
 import { nativeT } from "./nativeI18n";
 
@@ -51,15 +56,31 @@ export function stopRecordingFromDesktopIcon(): boolean {
 	return true;
 }
 
+/** Only an installed app has a path worth handing to the system to start. */
+function launchAtLoginSupported() {
+	return (
+		app.isPackaged &&
+		(process.platform === "darwin" ||
+			process.platform === "win32" ||
+			process.platform === "linux")
+	);
+}
+
+function launchAtLogin() {
+	if (!launchAtLoginSupported()) return false;
+	// Electron's login-item settings cover macOS and Windows; Linux reads the entry we write.
+	return process.platform === "linux"
+		? isLinuxAutoLaunchEnabled()
+		: app.getLoginItemSettings().openAtLogin;
+}
+
 function preferences() {
-	const launchAtLoginSupported =
-		app.isPackaged && (process.platform === "darwin" || process.platform === "win32");
 	return {
 		success: true,
 		showInDock: showInDock(),
 		hideWhileRecording: hideWhileRecording(),
-		launchAtLogin: launchAtLoginSupported && app.getLoginItemSettings().openAtLogin,
-		launchAtLoginSupported,
+		launchAtLogin: launchAtLogin(),
+		launchAtLoginSupported: launchAtLoginSupported(),
 		linuxX11OnWayland: linuxX11OnWayland(),
 		linuxX11OnWaylandSupported: supportsLinuxX11OnWayland(process.platform, process.env),
 		// The switch is read once at startup, so a change waits for the next launch.
@@ -148,6 +169,8 @@ export function initializeDesktopPresence(options: {
 	onRecordingOwnerLost = options.onRecordingOwnerLost;
 	stopIcon = options.stopIcon;
 	refreshDockIcon = options.refreshDockIcon;
+	// An update moves the AppImage, leaving the login entry pointing at the old one.
+	if (process.platform === "linux" && launchAtLoginSupported()) refreshLinuxAutoLaunch();
 	app.once("before-quit", () => {
 		quitting = true;
 		dockVisibility?.dispose();
@@ -173,14 +196,15 @@ export function initializeDesktopPresence(options: {
 		}
 		try {
 			if (typeof values.launchAtLogin === "boolean") {
-				if (!preferences().launchAtLoginSupported) {
+				if (!launchAtLoginSupported()) {
 					return {
 						...preferences(),
 						success: false,
 						error: "Launch at login is unavailable.",
 					};
 				}
-				app.setLoginItemSettings({ openAtLogin: values.launchAtLogin });
+				if (process.platform === "linux") setLinuxAutoLaunch(values.launchAtLogin);
+				else app.setLoginItemSettings({ openAtLogin: values.launchAtLogin });
 			}
 			if (typeof values.showInDock === "boolean")
 				writeAppSetting(SHOW_KEY, values.showInDock);

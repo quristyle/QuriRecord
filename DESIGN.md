@@ -1,16 +1,16 @@
-# QuriRecord editor design
+# QuriRecord 에디터 디자인
 
-## Controls
+## 컨트롤
 
-Reuse the [shared UI components](src/components/ui) and the surrounding HeroUI patterns. Use theme tokens for surfaces, text, borders and focus. Keep keyboard focus visible and give icon buttons accessible names.
+[공용 UI 컴포넌트](src/components/ui)와 그 둘레의 HeroUI 패턴을 재사용합니다. 표면·텍스트·테두리·포커스에는 테마 토큰을 씁니다. 키보드 포커스는 늘 보이게 두고, 아이콘 버튼에는 접근성 이름을 줍니다.
 
-## Motion
+## 모션
 
-- For resizing, use `.motion-height`, `.motion-reveal` or the shared `--ui-spring`. Its [critically damped spring](src/lib/uiSpring.ts) settles without overshooting nearby controls.
-- Use `--ui-feedback` for color and opacity changes and `--ui-enter` for entrances. See [the shared motion styles](src/lib/uiMotion.css) for existing classes.
-- Transition only the properties that change. Keep elements mounted so rapid selections can reverse mid-transition. Gate custom spring transitions with `motion-safe:` or `prefers-reduced-motion: no-preference`.
-- Keep direct manipulation tied to the pointer. A timeline row can spring to a new height while the playhead and trim handles stay aligned with time.
+- 크기가 변할 때는 `.motion-height`, `.motion-reveal` 또는 공용 `--ui-spring`을 씁니다. 이 [임계 감쇠 스프링](src/lib/uiSpring.ts)은 옆 컨트롤을 넘어 튀지 않고 가라앉습니다.
+- 색과 투명도 변화에는 `--ui-feedback`을, 등장에는 `--ui-enter`를 씁니다. 이미 있는 클래스는 [공용 모션 스타일](src/lib/uiMotion.css)에서 봅니다.
+- 실제로 바뀌는 속성만 전환합니다. 빠르게 고르는 동안 전환이 도중에 되돌아갈 수 있도록 요소는 마운트된 채로 둡니다. 직접 만든 스프링 전환은 `motion-safe:`나 `prefers-reduced-motion: no-preference`로 가립니다.
+- 직접 조작은 포인터에 붙여 둡니다. 타임라인 행이 새 높이로 스프링하는 동안에도 재생 헤드와 트림 핸들은 시간에 맞춰 그대로 섭니다.
 
-## Timeline
+## 타임라인
 
-Clip and zoom share the available height equally until a third track appears. Then hovering a block expands its track and compacts the others. Moving through gaps, seeking or changing selection preserves the last hovered track. Captions sit inside the clip and follow its height.
+클립과 확대는 세 번째 트랙이 나타나기 전까지 높이를 똑같이 나눠 씁니다. 세 번째가 생기면 블록에 포인터를 올린 트랙이 늘어나고 나머지는 접힙니다. 빈 곳을 지나거나 탐색하거나 선택을 바꿔도 마지막으로 가리킨 트랙은 유지됩니다. 자막은 클립 안에 들어가 그 높이를 따릅니다.
