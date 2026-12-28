@@ -670,5 +670,17 @@
 		"failed": "Güncellemeler denetlenemedi.",
 		"unsupported": "Bu sürüm kendini güncelleyemez. Yenisini indirme sayfasından alın.",
 		"downloads": "İndirme sayfasını aç"
+	},
+	"recordShortcut": {
+		"title": "Kaydı başlat (genel)",
+		"description": "QuriRecord tepsideyken bile her yerden basınca, kayıt panelindeki Kaydet düğmesine basmış gibi kaydı başlatır. Durdurmak için tekrar basın.",
+		"unavailable": "Bu kısayol kaydedilemedi. Başka bir uygulama kullanıyor olabilir.",
+		"taken": "{{shortcut}} başka bir uygulama tarafından kullanılıyor. Farklı bir kombinasyon seçin.",
+		"saved": "Kayıt kısayolu kaydedildi.",
+		"off": "Kapalı",
+		"press": "Yeni kısayola basın…",
+		"change": "Kısayolu değiştir, şu an {{shortcut}}",
+		"reset": "Varsayılan",
+		"disable": "Kapat"
 	}
 }

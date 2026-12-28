@@ -294,6 +294,7 @@ export async function installDesktopBridge(page: Page, videoFixture = "preview.m
 						systemAudioEnabled: true,
 					}),
 					setRecordingPreferences: success,
+					onRecordShortcutPressed: subscribe,
 					onStopRecordingFromTray: subscribe,
 					onRecordingStateChanged: subscribe,
 					onRecordingInterrupted: subscribe,

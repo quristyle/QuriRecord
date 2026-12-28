@@ -670,5 +670,17 @@
 		"failed": "Updates konnten nicht geprüft werden.",
 		"unsupported": "Diese Version kann sich nicht selbst aktualisieren. Hol dir die neue von der Downloadseite.",
 		"downloads": "Downloadseite öffnen"
+	},
+	"recordShortcut": {
+		"title": "Aufnahme starten (global)",
+		"description": "Startet die Aufnahme von überall, als hättest du im Aufnahmefeld auf Aufnehmen gedrückt – auch wenn QuriRecord im Infobereich liegt. Erneut drücken zum Beenden.",
+		"unavailable": "Dieses Tastenkürzel konnte nicht registriert werden. Eine andere App verwendet es möglicherweise.",
+		"taken": "{{shortcut}} wird bereits von einer anderen App verwendet. Wähle eine andere Kombination.",
+		"saved": "Aufnahme-Tastenkürzel gespeichert.",
+		"off": "Aus",
+		"press": "Neues Tastenkürzel drücken…",
+		"change": "Tastenkürzel ändern, derzeit {{shortcut}}",
+		"reset": "Standard",
+		"disable": "Ausschalten"
 	}
 }

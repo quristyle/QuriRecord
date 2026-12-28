@@ -670,5 +670,17 @@
 		"failed": "Không kiểm tra được bản cập nhật.",
 		"unsupported": "Bản này không tự cập nhật được. Hãy tải bản mới ở trang tải về.",
 		"downloads": "Mở trang tải về"
+	},
+	"recordShortcut": {
+		"title": "Bắt đầu ghi (toàn cục)",
+		"description": "Nhấn ở bất kỳ đâu để bắt đầu ghi, giống như nhấn nút Ghi trên bảng ghi, kể cả khi QuriRecord nằm ở khay hệ thống. Nhấn lần nữa để dừng.",
+		"unavailable": "Không thể đăng ký phím tắt này. Có thể ứng dụng khác đang dùng.",
+		"taken": "{{shortcut}} đã được ứng dụng khác sử dụng. Hãy chọn tổ hợp khác.",
+		"saved": "Đã lưu phím tắt ghi.",
+		"off": "Tắt",
+		"press": "Nhấn phím tắt mới…",
+		"change": "Đổi phím tắt, hiện là {{shortcut}}",
+		"reset": "Mặc định",
+		"disable": "Tắt"
 	}
 }

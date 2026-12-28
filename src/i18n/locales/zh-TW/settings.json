@@ -670,5 +670,17 @@
 		"failed": "無法檢查更新。",
 		"unsupported": "此版本無法自行更新，請到下載頁面取得新版本。",
 		"downloads": "開啟下載頁面"
+	},
+	"recordShortcut": {
+		"title": "開始錄製（全域）",
+		"description": "即使 QuriRecord 在系統匣中，隨處按下即可開始錄製，效果與按下錄製面板的錄製按鈕相同。再按一次停止。",
+		"unavailable": "無法註冊此快捷鍵，可能已被其他應用程式使用。",
+		"taken": "{{shortcut}} 已被其他應用程式使用，請選擇其他組合。",
+		"saved": "錄製快捷鍵已儲存。",
+		"off": "關閉",
+		"press": "請按下新的快捷鍵…",
+		"change": "變更快捷鍵，目前為 {{shortcut}}",
+		"reset": "預設",
+		"disable": "關閉"
 	}
 }

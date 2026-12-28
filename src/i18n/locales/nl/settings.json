@@ -670,5 +670,17 @@
 		"failed": "Kon niet op updates controleren.",
 		"unsupported": "Deze versie kan zichzelf niet bijwerken. Haal de nieuwe van de downloadpagina.",
 		"downloads": "Downloadpagina openen"
+	},
+	"recordShortcut": {
+		"title": "Opname starten (globaal)",
+		"description": "Druk overal om de opname te starten, alsof je op Opnemen in het opnamepaneel drukt, ook als QuriRecord in het systeemvak staat. Druk opnieuw om te stoppen.",
+		"unavailable": "Deze sneltoets kon niet worden geregistreerd. Een andere app gebruikt hem mogelijk.",
+		"taken": "{{shortcut}} wordt al door een andere app gebruikt. Kies een andere combinatie.",
+		"saved": "Opnamesneltoets opgeslagen.",
+		"off": "Uit",
+		"press": "Druk op de nieuwe sneltoets…",
+		"change": "Sneltoets wijzigen, nu {{shortcut}}",
+		"reset": "Standaard",
+		"disable": "Uitschakelen"
 	}
 }

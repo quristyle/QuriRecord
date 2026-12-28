@@ -754,6 +754,14 @@ interface Window {
 			cursors: Record<string, SystemCursorAsset>;
 			error?: string;
 		}>;
+		onRecordShortcutPressed: (callback: () => void) => () => void;
+		getRecordShortcut: () => Promise<import("./recordShortcut").RecordShortcutState>;
+		suspendRecordShortcut: (
+			suspended: boolean,
+		) => Promise<import("./recordShortcut").RecordShortcutState>;
+		setRecordShortcut: (
+			accelerator: string,
+		) => Promise<import("./recordShortcut").RecordShortcutState>;
 		onStopRecordingFromTray: (callback: () => void) => () => void;
 		publishCaptureDeviceState: (state: HudCaptureDeviceState) => void;
 		onCaptureDeviceCommand: (

@@ -753,6 +753,16 @@ contextBridge.exposeInMainWorld("electronAPI", {
 	getSystemCursorAssets: () => {
 		return ipcRenderer.invoke("get-system-cursor-assets");
 	},
+	onRecordShortcutPressed: (callback: () => void) => {
+		const listener = () => callback();
+		ipcRenderer.on("record-shortcut-pressed", listener);
+		return () => ipcRenderer.removeListener("record-shortcut-pressed", listener);
+	},
+	getRecordShortcut: () => ipcRenderer.invoke("get-record-shortcut"),
+	suspendRecordShortcut: (suspended: boolean) =>
+		ipcRenderer.invoke("suspend-record-shortcut", suspended),
+	setRecordShortcut: (accelerator: string) =>
+		ipcRenderer.invoke("set-record-shortcut", accelerator),
 	onStopRecordingFromTray: (callback: () => void) => {
 		const listener = () => callback();
 		ipcRenderer.on("stop-recording-from-tray", listener);

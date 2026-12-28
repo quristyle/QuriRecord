@@ -674,5 +674,17 @@
 		"failed": "Could not check for updates.",
 		"unsupported": "This build cannot update itself. Get the new version from the downloads page.",
 		"downloads": "Open the downloads page"
+	},
+	"recordShortcut": {
+		"title": "Start recording (global)",
+		"description": "Press anywhere to start recording, as if you pressed Record on the recording panel - even while QuriRecord is in the tray. Press again to stop.",
+		"unavailable": "This shortcut could not be registered. Another app may be using it.",
+		"taken": "{{shortcut}} is already used by another app. Choose a different combination.",
+		"saved": "Record shortcut saved.",
+		"off": "Off",
+		"press": "Press the new shortcut…",
+		"change": "Change shortcut, currently {{shortcut}}",
+		"reset": "Default",
+		"disable": "Turn off"
 	}
 }

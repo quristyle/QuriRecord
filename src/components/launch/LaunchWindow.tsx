@@ -384,6 +384,28 @@ export function LaunchWindow() {
 			return false;
 		}
 	}, [cancelRecordingStart]);
+
+	// The global record shortcut presses whichever button the panel shows now:
+	// record (or cancel its countdown) while idle, stop while recording. It works
+	// with the panel hidden in the tray, which is the point of it.
+	const pressRecordShortcut = useRef<() => void>(() => undefined);
+	pressRecordShortcut.current = () => {
+		if (discarding || restarting || finalizing) return;
+		if (recording) {
+			void toggleRecording();
+			return;
+		}
+		if (countdownActive) {
+			void cancelPendingStart();
+			return;
+		}
+		if (isPickerPending || !sourceReady) return;
+		void (hasSelectedSource ? toggleRecording() : recordAfterPickingSource());
+	};
+	useEffect(
+		() => window.electronAPI?.onRecordShortcutPressed?.(() => pressRecordShortcut.current()),
+		[],
+	);
 	// Straddles the bar's top-right corner, so it needs its own no-drag region.
 	const hideHudButton = (
 		<Button

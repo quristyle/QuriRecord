@@ -23,6 +23,7 @@ import { initializeInstanceSession, RECORDINGS_DIR, usesPrimaryInstanceSession }
 import { appProtocol } from "./appProtocol";
 import { readAppSetting, writeAppSetting } from "./appSettingsStore";
 import { initializeAppUpdater } from "./appUpdater";
+import { disposeRecordShortcut, initializeRecordShortcut } from "./recordShortcut";
 import { showCursor } from "./cursorHider";
 import {
 	desktopPresenceNeedsTray,
@@ -769,6 +770,20 @@ function syncDockIcon() {
 
 let desktopRecordingActive = false;
 
+/**
+ * The global record shortcut: the same as pressing the recording panel's record
+ * button, even while the panel is hidden in the tray. The panel decides what
+ * that press means - start, cancel a countdown, or stop - from its own state.
+ */
+function pressRecordFromShortcut() {
+	const hud = getHudOverlayWindow();
+	if (!hud || hud.webContents.isDestroyed()) {
+		focusOrCreateMainWindow();
+		return;
+	}
+	hud.webContents.send("record-shortcut-pressed");
+}
+
 function requestStopRecording() {
 	// Capture belongs to the HUD, which can outlive the current main/editor window.
 	for (const win of BrowserWindow.getAllWindows()) {
@@ -1119,6 +1134,7 @@ app.on("quit", () => {
 let quitCleanupState: "idle" | "waiting" | "ready" = "idle";
 app.on("will-quit", (event) => {
 	setRecordingZoomShortcutActive(false);
+	disposeRecordShortcut();
 	if (quitCleanupState === "ready") return;
 	if (quitCleanupState === "waiting") {
 		event.preventDefault();
@@ -1276,6 +1292,7 @@ app.whenReady().then(async () => {
 	});
 	setupApplicationMenu();
 	initializeAppUpdater();
+	initializeRecordShortcut(pressRecordFromShortcut);
 	await Promise.all([
 		ensureRecordingsDir(),
 		!VITE_DEV_SERVER_URL

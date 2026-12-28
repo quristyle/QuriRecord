@@ -670,5 +670,17 @@
 		"failed": "Impossibile controllare gli aggiornamenti.",
 		"unsupported": "Questa versione non può aggiornarsi da sola. Scarica la nuova dalla pagina dei download.",
 		"downloads": "Apri la pagina dei download"
+	},
+	"recordShortcut": {
+		"title": "Avvia registrazione (globale)",
+		"description": "Premilo ovunque per avviare la registrazione, come premere Registra nel pannello di registrazione, anche con QuriRecord nell'area di notifica. Premi di nuovo per fermare.",
+		"unavailable": "Impossibile registrare questa scorciatoia. Potrebbe essere usata da un'altra app.",
+		"taken": "{{shortcut}} è già usata da un'altra app. Scegli un'altra combinazione.",
+		"saved": "Scorciatoia di registrazione salvata.",
+		"off": "Disattivata",
+		"press": "Premi la nuova scorciatoia…",
+		"change": "Cambia scorciatoia, attualmente {{shortcut}}",
+		"reset": "Predefinita",
+		"disable": "Disattiva"
 	}
 }

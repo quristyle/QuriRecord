@@ -670,5 +670,17 @@
 		"failed": "Não foi possível verificar as atualizações.",
 		"unsupported": "Esta versão não se atualiza sozinha. Baixe a nova na página de downloads.",
 		"downloads": "Abrir a página de downloads"
+	},
+	"recordShortcut": {
+		"title": "Iniciar gravação (global)",
+		"description": "Pressione em qualquer lugar para começar a gravar, como se tivesse pressionado Gravar no painel de gravação, mesmo com o QuriRecord na bandeja. Pressione de novo para parar.",
+		"unavailable": "Não foi possível registrar este atalho. Outro app pode estar usando-o.",
+		"taken": "{{shortcut}} já é usado por outro app. Escolha outra combinação.",
+		"saved": "Atalho de gravação salvo.",
+		"off": "Desativado",
+		"press": "Pressione o novo atalho…",
+		"change": "Alterar atalho, atualmente {{shortcut}}",
+		"reset": "Padrão",
+		"disable": "Desativar"
 	}
 }
